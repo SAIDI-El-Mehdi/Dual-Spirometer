@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpiroSync v5 — Pulmonary Analysis Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #f7f6f3;
+    --bg2: #eeecea;
+    --bg3: #e4e2dd;
+    --card: #ffffff;
+    --text: #1a1917;
+    --text2: #6b6860;
+    --text3: #9b9890;
+    --accent: #2563c7;
+    --accent-light: #e8f0fc;
+    --accent2: #0e9e6e;
+    --accent2-light: #e6f7f2;
+    --warn: #d4560a;
+    --warn-light: #fdf0e8;
+    --danger: #c93535;
+    --danger-light: #fceaea;
+    --border: rgba(0,0,0,0.08);
+    --border2: rgba(0,0,0,0.14);
+    --shadow: 0 1px 3px rgba(0,0,0,0.07), 0 4px 16px rgba(0,0,0,0.05);
+    --shadow-lg: 0 2px 8px rgba(0,0,0,0.08), 0 12px 40px rgba(0,0,0,0.1);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-xs: 5px;
+    --font: 'DM Sans', sans-serif;
+    --font-display: 'Fraunces', serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; font-size: 14px; line-height: 1.6; }
+
+  /* ── LOGIN ── */
+  #login-screen {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: var(--bg);
+    background-image: radial-gradient(ellipse at 20% 50%, rgba(37,99,199,0.06) 0%, transparent 60%),
+                      radial-gradient(ellipse at 80% 20%, rgba(14,158,110,0.05) 0%, transparent 50%);
+  }
+  .login-card {
+    width: 420px; background: var(--card); border-radius: 20px;
+    box-shadow: var(--shadow-lg); padding: 48px 40px; border: 1px solid var(--border);
+  }
+  .login-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 32px; }
+  .login-logo-mark {
+    width: 38px; height: 38px; border-radius: 10px; background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .login-logo-mark svg { width: 20px; height: 20px; }
+  .login-logo-name { font-family: var(--font-display); font-size: 22px; font-weight: 600; letter-spacing: -0.3px; }
+  .login-logo-tag { font-size: 11px; color: var(--text3); letter-spacing: 0.5px; text-transform: uppercase; margin-top: -2px; }
+  .login-title { font-family: var(--font-display); font-size: 26px; font-weight: 300; margin-bottom: 6px; line-height: 1.3; }
+  .login-sub { font-size: 13px; color: var(--text2); margin-bottom: 28px; }
+  .role-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 24px; }
+  .role-tab {
+    padding: 12px; border-radius: var(--radius-sm); border: 1.5px solid var(--border2);
+    background: transparent; cursor: pointer; text-align: center; font-family: var(--font);
+    font-size: 13px; font-weight: 500; color: var(--text2); transition: all 0.18s;
+  }
+  .role-tab.active { border-color: var(--accent); background: var(--accent-light); color: var(--accent); }
+  .role-tab .role-icon { font-size: 20px; display: block; margin-bottom: 4px; }
+  .form-group { margin-bottom: 16px; }
+  .form-label { font-size: 12px; font-weight: 500; color: var(--text2); margin-bottom: 6px; display: block; letter-spacing: 0.2px; }
+  .form-input {
+    width: 100%; padding: 10px 14px; border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border2); background: var(--bg); font-family: var(--font);
+    font-size: 14px; color: var(--text); outline: none; transition: border-color 0.15s;
+  }
+  .form-input:focus { border-color: var(--accent); background: #fff; }
+  .btn-primary {
+    width: 100%; padding: 12px; border-radius: var(--radius-sm); border: none;
+    background: var(--accent); color: #fff; font-family: var(--font); font-size: 14px;
+    font-weight: 500; cursor: pointer; transition: all 0.15s; margin-top: 8px;
+  }
+  .btn-primary:hover { background: #1d55b8; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(37,99,199,0.3); }
+  .login-demo { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); }
+  .demo-accounts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .demo-btn {
+    padding: 8px 10px; border-radius: var(--radius-xs); border: 1px solid var(--border2);
+    background: var(--bg2); font-family: var(--font-mono); font-size: 11px; cursor: pointer;
+    color: var(--text2); transition: all 0.15s; text-align: left;
+  }
+  .demo-btn:hover { background: var(--bg3); color: var(--text); }
+  .demo-btn strong { display: block; color: var(--text); font-size: 12px; margin-bottom: 1px; }
+
+  /* ── APP SHELL ── */
+  #app { display: none; min-height: 100vh; flex-direction: column; }
+  .topbar {
+    height: 56px; background: var(--card); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; padding: 0 24px; gap: 16px;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .topbar-logo { display: flex; align-items: center; gap: 8px; }
+  .topbar-logo-mark {
+    width: 28px; height: 28px; border-radius: 7px; background: var(--accent);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .topbar-logo-mark svg { width: 15px; height: 15px; }
+  .topbar-name { font-family: var(--font-display); font-size: 16px; font-weight: 600; }
+  .topbar-divider { width: 1px; height: 20px; background: var(--border2); margin: 0 4px; }
+  .topbar-nav { display: flex; gap: 2px; flex: 1; }
+  .nav-btn {
+    padding: 6px 14px; border-radius: var(--radius-xs); border: none; background: transparent;
+    font-family: var(--font); font-size: 13px; font-weight: 500; color: var(--text2);
+    cursor: pointer; transition: all 0.15s;
+  }
+  .nav-btn:hover { background: var(--bg2); color: var(--text); }
+  .nav-btn.active { background: var(--accent-light); color: var(--accent); }
+  .topbar-right { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+  .user-chip {
+    display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 6px;
+    border-radius: 20px; background: var(--bg2); border: 1px solid var(--border);
+  }
+  .user-avatar {
+    width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; font-size: 11px; font-weight: 600; color: #fff;
+  }
+  .user-name { font-size: 12px; font-weight: 500; }
+  .user-role-badge {
+    font-size: 10px; padding: 2px 7px; border-radius: 10px; font-weight: 500; letter-spacing: 0.3px;
+  }
+  .badge-doctor { background: var(--accent-light); color: var(--accent); }
+  .badge-patient { background: var(--accent2-light); color: var(--accent2); }
+  .btn-logout {
+    padding: 6px 12px; border-radius: var(--radius-xs); border: 1px solid var(--border2);
+    background: transparent; font-family: var(--font); font-size: 12px; cursor: pointer;
+    color: var(--text2); transition: all 0.15s;
+  }
+  .btn-logout:hover { background: var(--danger-light); color: var(--danger); border-color: var(--danger); }
+
+  /* ── MAIN CONTENT ── */
+  .main { flex: 1; padding: 28px 28px; max-width: 1200px; margin: 0 auto; width: 100%; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .page-header { margin-bottom: 24px; }
+  .page-title { font-family: var(--font-display); font-size: 26px; font-weight: 300; line-height: 1.2; }
+  .page-title span { color: var(--accent); font-style: italic; }
+  .page-sub { font-size: 13px; color: var(--text2); margin-top: 4px; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card); border-radius: var(--radius); border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .card-header { padding: 18px 20px 0; }
+  .card-title { font-size: 13px; font-weight: 600; color: var(--text); letter-spacing: 0.1px; }
+  .card-sub { font-size: 12px; color: var(--text3); margin-top: 2px; }
+  .card-body { padding: 16px 20px 20px; }
+
+  /* ── STAT CHIPS ── */
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+  .stat-card {
+    background: var(--card); border-radius: var(--radius); border: 1px solid var(--border);
+    padding: 18px 20px; box-shadow: var(--shadow); position: relative; overflow: hidden;
+  }
+  .stat-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+  .stat-card.blue::before { background: var(--accent); }
+  .stat-card.green::before { background: var(--accent2); }
+  .stat-card.warn::before { background: var(--warn); }
+  .stat-card.neutral::before { background: var(--text3); }
+  .stat-label { font-size: 11px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .stat-value { font-family: var(--font-display); font-size: 32px; font-weight: 600; line-height: 1; }
+  .stat-unit { font-size: 13px; color: var(--text2); font-family: var(--font); font-weight: 400; margin-left: 3px; }
+  .stat-ref { font-size: 11px; color: var(--text3); margin-top: 4px; }
+  .stat-status { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 500; margin-top: 5px; }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .status-ok { color: var(--accent2); } .status-dot-ok { background: var(--accent2); }
+  .status-warn { color: var(--warn); } .status-dot-warn { background: var(--warn); }
+  .status-bad { color: var(--danger); } .status-dot-bad { background: var(--danger); }
+
+  /* ── CHARTS ── */
+  .chart-wrap { position: relative; height: 240px; }
+  .chart-wrap-tall { position: relative; height: 300px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+  /* ── PATIENT LIST ── */
+  .patient-list { display: flex; flex-direction: column; gap: 10px; }
+  .patient-row {
+    display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+    background: var(--card); border-radius: var(--radius-sm); border: 1px solid var(--border);
+    cursor: pointer; transition: all 0.15s; box-shadow: var(--shadow);
+  }
+  .patient-row:hover { border-color: var(--accent); transform: translateX(3px); }
+  .patient-row.selected { border-color: var(--accent); background: var(--accent-light); }
+  .patient-avatar {
+    width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; font-size: 14px; font-weight: 600; color: #fff; flex-shrink: 0;
+  }
+  .patient-name { font-size: 14px; font-weight: 500; }
+  .patient-meta { font-size: 11px; color: var(--text2); margin-top: 1px; }
+  .patient-stats { margin-left: auto; text-align: right; }
+  .patient-fev { font-family: var(--font-mono); font-size: 13px; font-weight: 500; }
+  .patient-date { font-size: 11px; color: var(--text3); }
+  .alert-badge {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--danger); flex-shrink: 0;
+  }
+
+  /* ── TABLE ── */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .data-table th {
+    text-align: left; padding: 8px 12px; font-size: 11px; font-weight: 500;
+    color: var(--text3); text-transform: uppercase; letter-spacing: 0.4px;
+    border-bottom: 1px solid var(--border);
+  }
+  .data-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); color: var(--text); }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: var(--bg); }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 500; }
+  .tag-ok { background: var(--accent2-light); color: var(--accent2); }
+  .tag-warn { background: var(--warn-light); color: var(--warn); }
+  .tag-bad { background: var(--danger-light); color: var(--danger); }
+
+  /* ── MISC ── */
+  .section-label {
+    font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase;
+    letter-spacing: 0.6px; margin-bottom: 10px;
+  }
+  .empty-state { text-align: center; padding: 48px 24px; color: var(--text2); }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-title { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 6px; }
+  .empty-sub { font-size: 13px; }
+  .inline-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .btn-sm {
+    padding: 7px 14px; border-radius: var(--radius-xs); border: 1px solid var(--border2);
+    background: var(--bg2); font-family: var(--font); font-size: 12px; cursor: pointer;
+    color: var(--text); font-weight: 500; transition: all 0.15s;
+  }
+  .btn-sm:hover { background: var(--bg3); }
+  .btn-sm.accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-sm.accent:hover { background: #1d55b8; }
+  .interpretation-box {
+    border-radius: var(--radius-sm); padding: 14px 16px; font-size: 13px; line-height: 1.6;
+    border-left: 3px solid;
+  }
+  .interp-ok { background: var(--accent2-light); border-color: var(--accent2); color: #0a5c3f; }
+  .interp-warn { background: var(--warn-light); border-color: var(--warn); color: #7a3008; }
+  .interp-bad { background: var(--danger-light); border-color: var(--danger); color: #7a1a1a; }
+  .param-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+  .param-box {
+    background: var(--bg); border-radius: var(--radius-sm); padding: 12px 14px;
+    border: 1px solid var(--border);
+  }
+  .param-name { font-size: 11px; color: var(--text3); font-weight: 500; text-transform: uppercase; letter-spacing: 0.4px; }
+  .param-val { font-family: var(--font-mono); font-size: 20px; font-weight: 500; color: var(--text); margin-top: 2px; }
+  .param-unit { font-size: 11px; color: var(--text2); }
+  .param-ref { font-size: 10px; color: var(--text3); margin-top: 2px; }
+
+  .fade-in { animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  @media (max-width: 768px) {
+    .stats-row { grid-template-columns: 1fr 1fr; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .param-grid { grid-template-columns: 1fr 1fr; }
+    .main { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN / SIGNUP -->
+<div id="login-screen">
+  <div class="login-card fade-in">
+    <!-- Logo -->
+    <div class="login-logo">
+      <div class="login-logo-mark">
+        <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M10 3 C10 3 5 6 5 11 C5 14.3 7.2 16.8 10 17.5 C12.8 16.8 15 14.3 15 11 C15 6 10 3 10 3Z" fill="white" fill-opacity="0.9"/>
+          <path d="M10 7 L10 14 M7.5 10.5 L12.5 10.5" stroke="#2563c7" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="login-logo-name">SpiroSync</div>
+        <div class="login-logo-tag">Pulmonary Analysis Platform</div>
+      </div>
+    </div>
+
+    <!-- ── LOGIN FORM ── -->
+    <div id="login-form">
+      <div class="login-title">Welcome back</div>
+      <div class="login-sub">Log in to access your spirometry dashboard</div>
+
+      <div class="form-group" style="margin-top:20px">
+        <label class="form-label">First name</label>
+        <input class="form-input" type="text" id="login-firstname" placeholder="Karim" spellcheck="false">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Last name</label>
+        <input class="form-input" type="text" id="login-lastname" placeholder="Benali" spellcheck="false">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" type="password" id="login-password" placeholder="••••••••">
+      </div>
+      <button class="btn-primary" id="login-btn" onclick="doLogin()">Log in</button>
+
+      <div style="text-align:center;margin-top:16px;font-size:13px;color:var(--text2)">
+        Don't have an account?
+        <span style="color:var(--accent);cursor:pointer;font-weight:500" onclick="showSignup()">Create account</span>
+      </div>
+
+      <div class="login-demo">
+        <div class="section-label">Demo accounts</div>
+        <div class="demo-accounts">
+          <button class="demo-btn" onclick="fillDemo('Karim','Benali','1234')">
+            <strong>Dr. Benali</strong>doctor · 1234
+          </button>
+          <button class="demo-btn" onclick="fillDemo('Omar','Hamza','1234')">
+            <strong>Coach Hamza</strong>coach · 1234
+          </button>
+          <button class="demo-btn" onclick="fillDemo('Yassine','Meziane','1234')">
+            <strong>Yassine M.</strong>patient · 1234
+          </button>
+          <button class="demo-btn" onclick="fillDemo('Sara','Kaci','1234')">
+            <strong>Sara K.</strong>athlete · 1234
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SIGNUP FORM ── -->
+    <div id="signup-form" style="display:none">
+      <div class="login-title">Create account</div>
+      <div class="login-sub">Register to use SpiroSync</div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px">
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label">First name</label>
+          <input class="form-input" type="text" id="reg-firstname" placeholder="Karim" spellcheck="false">
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label">Last name</label>
+          <input class="form-input" type="text" id="reg-lastname" placeholder="Benali" spellcheck="false">
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:12px">
+        <label class="form-label">Password</label>
+        <input class="form-input" type="password" id="reg-password" placeholder="••••••••">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Role</label>
+        <select class="form-input" id="reg-role" onchange="toggleDeviceField()">
+          <option value="">— select your role —</option>
+          <option value="doctor">Doctor</option>
+          <option value="coach">Coach</option>
+          <option value="patient">Patient</option>
+          <option value="athlete">Athlete</option>
+        </select>
+      </div>
+      <div class="form-group" id="device-field" style="display:none">
+        <label class="form-label">Device ID <span style="font-weight:400;color:var(--text3)">(printed on your spirometer)</span></label>
+        <input class="form-input" type="text" id="reg-device" placeholder="SPIRO-001" spellcheck="false" style="font-family:var(--font-mono);text-transform:uppercase" oninput="this.value=this.value.toUpperCase().replace(/\s+/g,'').replace(/-{2,}/g,'-')">
+      </div>
+      <div id="reg-error" style="font-size:12px;color:var(--danger);margin-bottom:8px;display:none"></div>
+      <button class="btn-primary" id="signup-btn" onclick="doSignup()">Create account</button>
+
+      <div style="text-align:center;margin-top:16px;font-size:13px;color:var(--text2)">
+        Already have an account?
+        <span style="color:var(--accent);cursor:pointer;font-weight:500" onclick="showLogin()">Log in</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none;flex-direction:column;min-height:100vh;">
+  <div class="topbar">
+    <div class="topbar-logo">
+      <div class="topbar-logo-mark">
+        <svg viewBox="0 0 20 20" fill="none">
+          <path d="M10 3 C10 3 5 6 5 11 C5 14.3 7.2 16.8 10 17.5 C12.8 16.8 15 14.3 15 11 C15 6 10 3 10 3Z" fill="white" fill-opacity="0.9"/>
+          <path d="M10 7 L10 14 M7.5 10.5 L12.5 10.5" stroke="#2563c7" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="topbar-name">SpiroSync</span>
+    </div>
+    <div class="topbar-divider"></div>
+    <div class="topbar-nav" id="topbar-nav"></div>
+    <div class="topbar-right">
+      <div class="user-chip">
+        <div class="user-avatar" id="user-avatar"></div>
+        <span class="user-name" id="user-name-display"></span>
+        <span class="user-role-badge" id="user-role-badge"></span>
+      </div>
+      <button class="btn-logout" onclick="doLogout()">Sign out</button>
+    </div>
+  </div>
+  <div class="main" id="main-content"></div>
+</div>
+
+<script>
+// ── API CONFIG ────────────────────────────────────────────────────
+const API = "http://localhost:8000";
+let authToken = null;
+let currentUser = null, selectedPatient = null, selectedTest = null;
+let flowChart = null, fvChart = null, histChart = null;
+
+// ── HELPERS ───────────────────────────────────────────────────────
+function roleColor(role) {
+  const colors = { doctor:'#2563c7', coach:'#0e9e6e', patient:'#7c3aed', athlete:'#db2777' };
+  return colors[role] || '#555';
+}
+function patientColor(id) {
+  const colors = ['#7c3aed','#db2777','#d97706','#059669','#2563c7','#0e9e6e'];
+  return colors[id % colors.length];
+}
+function interpretation(ratio) {
+  if (ratio >= 0.70) return 'normal';
+  if (ratio >= 0.60) return 'mild_obstruction';
+  return 'moderate_obstruction';
+}
+
+// ── API HELPER ────────────────────────────────────────────────────
+async function apiFetch(path, options = {}) {
+  const response = await fetch(`${API}${path}`, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${authToken}`,
+      ...(options.headers || {})
+    }
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    const err = new Error(data.detail || 'API error');
+    err.status = response.status;
+    throw err;
+  }
+  return data;
+}
+
+// ── LOGIN / SIGNUP HELPERS ────────────────────────────────────────
+function showLogin() {
+  document.getElementById('login-form').style.display = 'block';
+  document.getElementById('signup-form').style.display = 'none';
+}
+function showSignup() {
+  document.getElementById('login-form').style.display = 'none';
+  document.getElementById('signup-form').style.display = 'block';
+}
+function toggleDeviceField() {
+  const role = document.getElementById('reg-role').value;
+  const show = role === 'patient' || role === 'athlete';
+  document.getElementById('device-field').style.display = show ? 'block' : 'none';
+}
+function fillDemo(first, last, pass) {
+  document.getElementById('login-firstname').value = first;
+  document.getElementById('login-lastname').value  = last;
+  document.getElementById('login-password').value  = pass;
+}
+
+async function doLogin() {
+  const first_name = document.getElementById('login-firstname').value.trim();
+  const last_name  = document.getElementById('login-lastname').value.trim();
+  const password   = document.getElementById('login-password').value;
+  if (!first_name || !last_name || !password) {
+    alert('Please fill in all fields'); return;
+  }
+  const btn = document.getElementById('login-btn');
+  btn.textContent = 'Logging in...'; btn.disabled = true;
+  try {
+    const response = await fetch(`${API}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ first_name, last_name, password })
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      alert(data.detail || 'Incorrect name or password');
+      btn.textContent = 'Log in'; btn.disabled = false; return;
+    }
+    authToken = data.access_token;
+    currentUser = {
+      username:   data.username,
+      role:       data.role,
+      id:         data.user_id,
+      color:      roleColor(data.role),
+      name:       `${data.first_name} ${data.last_name}`,
+      first_name: data.first_name,
+      last_name:  data.last_name,
+    };
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    setupApp();
+  } catch (err) {
+    alert('Cannot reach the server. Make sure the backend is running on localhost:8000');
+    btn.textContent = 'Log in'; btn.disabled = false;
+  }
+}
+
+async function doSignup() {
+  const first_name = document.getElementById('reg-firstname').value.trim();
+  const last_name  = document.getElementById('reg-lastname').value.trim();
+  const password   = document.getElementById('reg-password').value;
+  const role       = document.getElementById('reg-role').value;
+  const raw_device = document.getElementById('reg-device').value.trim();
+  // Normalize: remove spaces/dashes, uppercase, then reinsert dash after prefix
+  // SPIRO003 → SPIRO-003, spiro-003 → SPIRO-003, SPIRO--003 → SPIRO-003
+  const device_id = raw_device
+    ? raw_device.toUpperCase().replace(/[\s-]+/g, '').replace(/^(SPIRO)(\d+)$/, 'SPIRO-$2')
+    : null;
+  const errEl      = document.getElementById('reg-error');
+  errEl.style.display = 'none';
+
+  if (!first_name || !last_name || !password || !role) {
+    errEl.textContent = 'Please fill in all required fields';
+    errEl.style.display = 'block'; return;
+  }
+  if ((role === 'patient' || role === 'athlete') && !device_id) {
+    errEl.textContent = 'Patients and athletes must provide a device ID';
+    errEl.style.display = 'block'; return;
+  }
+
+  const btn = document.getElementById('signup-btn');
+  btn.textContent = 'Creating account...'; btn.disabled = true;
+
+  try {
+    const response = await fetch(`${API}/users/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ first_name, last_name, password, role, device_id })
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      errEl.textContent = data.detail || 'Registration failed';
+      errEl.style.display = 'block';
+      btn.textContent = 'Create account'; btn.disabled = false; return;
+    }
+    // Success — switch to login and prefill name
+    showLogin();
+    document.getElementById('login-firstname').value = first_name;
+    document.getElementById('login-lastname').value  = last_name;
+    document.getElementById('login-password').value  = '';
+    alert(`Account created successfully! You can now log in, ${first_name}.`);
+  } catch (err) {
+    errEl.textContent = 'Cannot reach the server';
+    errEl.style.display = 'block';
+  }
+  btn.textContent = 'Create account'; btn.disabled = false;
+}
+
+function doLogout() {
+  authToken = null; currentUser = null; selectedPatient = null; selectedTest = null;
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('login-firstname').value = '';
+  document.getElementById('login-lastname').value  = '';
+  document.getElementById('login-password').value  = '';
+  showLogin();
+  const btn = document.getElementById('login-btn');
+  btn.textContent = 'Log in'; btn.disabled = false;
+}
+
+// ── APP SETUP ─────────────────────────────────────────────────────
+function setupApp() {
+  const u = currentUser;
+  const av = document.getElementById('user-avatar');
+  av.style.background = u.color;
+  av.textContent = `${u.first_name[0]}${u.last_name[0]}`;
+  document.getElementById('user-name-display').textContent = u.name;
+  const badge = document.getElementById('user-role-badge');
+  badge.textContent = u.role.charAt(0).toUpperCase() + u.role.slice(1);
+  const isMedical = u.role === 'doctor' || u.role === 'coach';
+  badge.className = 'user-role-badge ' + (isMedical ? 'badge-doctor' : 'badge-patient');
+
+  const nav = document.getElementById('topbar-nav');
+  if (isMedical) {
+    nav.innerHTML = `
+      <button class="nav-btn active" onclick="showPage('overview',this)">Overview</button>
+      <button class="nav-btn" onclick="showPage('patients',this)">Patients</button>
+      <button class="nav-btn" onclick="showPage('analysis',this)">Analysis</button>`;
+    renderDoctorPage('overview');
+  } else {
+    nav.innerHTML = `
+      <button class="nav-btn active" onclick="showPage('my-results',this)">My Results</button>`;
+    renderPatientPage('my-results');
+  }
+}
+
+function showPage(page, btn) {
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const isMedical = currentUser.role === 'doctor' || currentUser.role === 'coach';
+  if (isMedical) renderDoctorPage(page);
+  else renderPatientPage(page);
+}
+
+// ── DOCTOR PAGES ──────────────────────────────────────────────────
+async function renderDoctorPage(page) {
+  const main = document.getElementById('main-content');
+
+  if (page === 'overview') {
+    main.innerHTML = `<div class="page active fade-in"><div class="empty-state"><div class="empty-icon">⏳</div><div class="empty-title">Loading...</div></div></div>`;
+    try {
+      const pts = await apiFetch('/users/patients');
+      // For each patient fetch their latest test summary
+      const testsPerPatient = await Promise.all(
+        pts.map(p => apiFetch(`/tests/patient/${p.id}`).then(t => t).catch(() => []))
+      );
+      pts.forEach((p, i) => { p.tests = testsPerPatient[i]; p.color = patientColor(p.id); p.name = `${p.first_name} ${p.last_name}`; });
+
+      const totalTests = pts.reduce((a,p)=>a+p.tests.length,0);
+      const ptsWithTests = pts.filter(p=>p.tests.length>0);
+      const alerts = ptsWithTests.filter(p=>{ const r=p.tests[0].fev1_fvc_ratio; return r && r<0.7; }).length;
+      const avgRatio = ptsWithTests.length ? ptsWithTests.reduce((a,p)=>a+(p.tests[0].fev1_fvc_ratio||0),0)/ptsWithTests.length : 0;
+
+      main.innerHTML = `
+        <div class="page active fade-in">
+          <div class="page-header">
+            <div class="page-title">Good morning, <span>${currentUser.name.split(' ')[0]}</span></div>
+            <div class="page-sub">Here's your patient summary for today</div>
+          </div>
+          <div class="stats-row">
+            <div class="stat-card blue"><div class="stat-label">Patients monitored</div><div class="stat-value">${pts.length}</div><div class="stat-ref">in your roster</div></div>
+            <div class="stat-card ${alerts>0?'warn':'green'}"><div class="stat-label">Alerts</div><div class="stat-value">${alerts}</div><div class="stat-ref">${alerts>0?'need attention':'all patients normal'}</div></div>
+            <div class="stat-card neutral"><div class="stat-label">Tests recorded</div><div class="stat-value">${totalTests}</div><div class="stat-ref">total records</div></div>
+            <div class="stat-card blue"><div class="stat-label">Avg FEV1/FVC</div><div class="stat-value">${(avgRatio*100).toFixed(0)}<span class="stat-unit">%</span></div><div class="stat-ref">across all patients</div></div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><div class="card-title">Patient roster</div><div class="card-sub">Click to view details</div></div>
+              <div class="card-body">
+                <div class="patient-list">
+                  ${pts.map(p => {
+                    const t = p.tests[0];
+                    const ratio = t ? t.fev1_fvc_ratio : null;
+                    const interp = ratio ? interpretation(ratio) : 'no_data';
+                    const ok = interp === 'normal';
+                    return `<div class="patient-row" onclick="openPatientById(${p.id})">
+                      ${(!ok && t) ? '<div class="alert-badge"></div>' : ''}
+                      <div class="patient-avatar" style="background:${p.color}">${p.name.split(' ').map(w=>w[0]).join('').slice(0,2)}</div>
+                      <div>
+                        <div class="patient-name">${p.name}</div>
+                        <div class="patient-meta">${p.speciality} · ${p.tests.length} test${p.tests.length!==1?'s':''}</div>
+                      </div>
+                      <div class="patient-stats">
+                        <div class="patient-fev" style="color:${ok?'var(--accent2)':ratio&&ratio>=0.6?'var(--warn)':'var(--danger)'}">
+                          ${ratio ? (ratio*100).toFixed(0)+'%' : '—'}
+                        </div>
+                        <div class="patient-date">FEV1/FVC${t?' · '+t.recorded_at.slice(0,10):''}</div>
+                      </div>
+                    </div>`;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">FEV1/FVC trend</div><div class="card-sub">Latest values per patient</div></div>
+              <div class="card-body"><div class="chart-wrap"><canvas id="overview-chart"></canvas></div></div>
+            </div>
+          </div>
+        </div>`;
+
+      setTimeout(() => {
+        const ctx = document.getElementById('overview-chart');
+        if (!ctx) return;
+        new Chart(ctx, {
+          type:'bar',
+          data:{
+            labels: pts.map(p=>p.name.split(' ')[0]),
+            datasets:[{
+              label:'FEV1/FVC %',
+              data: pts.map(p=>p.tests[0]?(p.tests[0].fev1_fvc_ratio*100).toFixed(1):0),
+              backgroundColor: pts.map(p=>{
+                const r=p.tests[0]?p.tests[0].fev1_fvc_ratio:null;
+                return !r?'rgba(150,150,150,0.4)':r>=0.7?'rgba(14,158,110,0.7)':r>=0.6?'rgba(212,86,10,0.7)':'rgba(201,53,53,0.7)';
+              }),
+              borderRadius:6, borderSkipped:false,
+            }]
+          },
+          options:{
+            responsive:true, maintainAspectRatio:false,
+            plugins:{legend:{display:false}},
+            scales:{
+              y:{min:0,max:100,ticks:{callback:v=>v+'%',font:{size:11}},grid:{color:'rgba(0,0,0,0.05)'}},
+              x:{ticks:{font:{size:11}},grid:{display:false}}
+            }
+          }
+        });
+      }, 100);
+    } catch(err) {
+      main.innerHTML = `<div class="page active fade-in"><div class="empty-state"><div class="empty-icon">⚠️</div><div class="empty-title">Failed to load</div><div class="empty-sub">${err.message}</div></div></div>`;
+    }
+  }
+  else if (page === 'patients') { renderPatientsPage(); }
+  else if (page === 'analysis') {
+    if (selectedPatient) renderAnalysisPage(selectedPatient);
+    else {
+      main.innerHTML = `<div class="page active fade-in"><div class="empty-state"><div class="empty-icon">📊</div><div class="empty-title">No patient selected</div><div class="empty-sub">Go to Patients and select one to analyse</div><br><button class="btn-sm accent" onclick="showPage('patients',document.querySelectorAll('.nav-btn')[1])">Go to Patients</button></div></div>`;
+    }
+  }
+}
+
+async function renderPatientsPage() {
+  const main = document.getElementById('main-content');
+  main.innerHTML = `<div class="page active fade-in"><div class="empty-state"><div class="empty-icon">⏳</div><div class="empty-title">Loading patients...</div></div></div>`;
+  try {
+    const pts = await apiFetch('/users/patients');
+    const testsPerPatient = await Promise.all(
+      pts.map(p => apiFetch(`/tests/patient/${p.id}`).then(t=>t).catch(()=>[]))
+    );
+    pts.forEach((p,i) => { p.tests = testsPerPatient[i]; p.color = patientColor(p.id); p.name = `${p.first_name} ${p.last_name}`; });
+
+    main.innerHTML = `
+      <div class="page active fade-in">
+        <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px">
+          <div>
+            <div class="page-title">Your <span>patients</span></div>
+            <div class="page-sub">Select a patient to view their spirometry history</div>
+          </div>
+          <button class="btn-sm accent" onclick="showAddPatientModal()">+ Add ${currentUser.role === 'doctor' ? 'patient' : 'athlete'}</button>
+        </div>
+
+        <!-- Add patient modal -->
+        <div id="add-patient-modal" style="display:none;background:var(--card);border:1px solid var(--border2);border-radius:var(--radius);padding:20px;margin-bottom:16px;box-shadow:var(--shadow-lg)">
+          <div style="font-size:14px;font-weight:500;margin-bottom:14px">Register new ${currentUser.role === 'doctor' ? 'patient' : 'athlete'}</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="form-group" style="margin-bottom:0">
+              <label class="form-label">First name</label>
+              <input class="form-input" id="ap-firstname" placeholder="Yassine" spellcheck="false">
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <label class="form-label">Last name</label>
+              <input class="form-input" id="ap-lastname" placeholder="Meziane" spellcheck="false">
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+            <div class="form-group" style="margin-bottom:0">
+              <label class="form-label">Role</label>
+              <select class="form-input" id="ap-role">
+                ${currentUser.role === 'doctor'
+                  ? '<option value="patient">Patient</option>'
+                  : '<option value="athlete">Athlete</option>'
+                }
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <label class="form-label">Device ID</label>
+              <input class="form-input" id="ap-device" placeholder="SPIRO-005" spellcheck="false"
+                style="font-family:var(--font-mono);text-transform:uppercase"
+                oninput="this.value=this.value.toUpperCase().replace(/[\\s]+/g,'').replace(/-{2,}/g,'-')">
+            </div>
+          </div>
+          <div id="ap-error" style="font-size:12px;color:var(--danger);margin-top:8px;display:none"></div>
+          <div style="display:flex;gap:8px;margin-top:14px">
+            <button class="btn-sm accent" id="ap-submit-btn" onclick="submitAddPatient()">Register & link</button>
+            <button class="btn-sm" onclick="hideAddPatientModal()">Cancel</button>
+          </div>
+          <div style="font-size:11px;color:var(--text3);margin-top:10px">
+            Default password will be <span style="font-family:var(--font-mono)">LastName_FirstName</span> — e.g. for Yassine Meziane it will be <span style="font-family:var(--font-mono)">Meziane_Yassine</span>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <div class="patient-list" id="patient-list-detail">
+              ${pts.map(p => {
+                const t = p.tests[0];
+                const ratio = t ? t.fev1_fvc_ratio : null;
+                const interp = ratio ? interpretation(ratio) : 'no_data';
+                return `<div class="patient-row ${selectedPatient&&selectedPatient.id===p.id?'selected':''}" onclick="selectPatientDetail(${p.id}, this)" data-pid="${p.id}">
+                  <div class="patient-avatar" style="background:${p.color}">${p.name.split(' ').map(w=>w[0]).join('').slice(0,2)}</div>
+                  <div style="flex:1">
+                    <div class="patient-name">${p.name}</div>
+                    <div class="patient-meta">${p.speciality} · ${p.tests.length} test${p.tests.length!==1?'s':''}</div>
+                    <div style="margin-top:4px">
+                      <span class="tag ${interp==='normal'?'tag-ok':interp==='mild_obstruction'?'tag-warn':t?'tag-bad':''}">
+                        ${interp==='normal'?'Normal':interp==='mild_obstruction'?'Mild obstruction':t?'Moderate obstruction':'No tests yet'}
+                      </span>
+                    </div>
+                  </div>
+                  <div class="patient-stats">
+                    <div class="patient-fev">${t?t.fvc.toFixed(1)+'L FVC':'—'}</div>
+                    <div class="patient-date">${p.tests.length} tests</div>
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>
+          <div id="patient-detail-panel">
+            <div class="empty-state card" style="padding:40px 24px">
+              <div class="empty-icon">👆</div>
+              <div class="empty-title">Select a patient</div>
+              <div class="empty-sub">Click on a patient to see their details</div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+
+    // Store patients array for later use
+    window._patientsCache = pts;
+    if (selectedPatient) {
+      const found = pts.find(p=>p.id===selectedPatient.id);
+      if (found) renderPatientDetail(found);
+    }
+  } catch(err) {
+    main.innerHTML = `<div class="page active fade-in"><div class="empty-state"><div class="empty-icon">⚠️</div><div class="empty-title">Failed to load</div><div class="empty-sub">${err.message}</div></div></div>`;
+  }
+}
+
+function showAddPatientModal() {
+  document.getElementById('add-patient-modal').style.display = 'block';
+  document.getElementById('ap-firstname').focus();
+}
+function hideAddPatientModal() {
+  document.getElementById('add-patient-modal').style.display = 'none';
+  document.getElementById('ap-firstname').value = '';
+  document.getElementById('ap-lastname').value  = '';
+  document.getElementById('ap-device').value    = '';
+  document.getElementById('ap-error').style.display = 'none';
+}
+async function submitAddPatient() {
+  const first_name = document.getElementById('ap-firstname').value.trim();
+  const last_name  = document.getElementById('ap-lastname').value.trim();
+  const role       = document.getElementById('ap-role').value;
+  const raw_device = document.getElementById('ap-device').value.trim();
+  const device_id  = raw_device
+    ? raw_device.toUpperCase().replace(/[\s-]+/g,'').replace(/^(SPIRO)(\d+)$/,'SPIRO-$2')
+    : '';
+  const errEl = document.getElementById('ap-error');
+  errEl.style.display = 'none';
+
+  if (!first_name || !last_name || !device_id) {
+    errEl.textContent = 'Please fill in all fields';
+    errEl.style.display = 'block'; return;
+  }
+
+  const btn = document.getElementById('ap-submit-btn');
+  btn.textContent = 'Registering...'; btn.disabled = true;
+
+  try {
+    await apiFetch('/users/doctor-register', {
+      method: 'POST',
+      body: JSON.stringify({ first_name, last_name, role, device_id })
+    });
+    hideAddPatientModal();
+    renderPatientsPage(); // refresh the list
+  } catch(err) {
+    if (err.status === 409 && /already exists/i.test(err.message)) {
+      await offerLinkExisting(first_name, last_name, role);
+    } else {
+      errEl.textContent = err.message;
+      errEl.style.display = 'block';
+    }
+  }
+  btn.textContent = 'Register & link'; btn.disabled = false;
+}
+
+async function offerLinkExisting(first_name, last_name, role) {
+  const errEl = document.getElementById('ap-error');
+  // Server always stores names as .strip().capitalize() (e.g. "hamid" -> "Hamid"),
+  // so the lookup username must be built the same way or it won't match.
+  const cap = s => s.trim().charAt(0).toUpperCase() + s.trim().slice(1).toLowerCase();
+  const username = `${cap(last_name)}_${cap(first_name)}`;
+  try {
+    const existing = await apiFetch(`/users/search/${username}`);
+    if (existing.role !== role) {
+      errEl.innerHTML = `A user named ${first_name} ${last_name} already exists, but as a <strong>${existing.role}</strong> — cannot link as ${role}.`;
+      errEl.style.display = 'block';
+      return;
+    }
+    errEl.innerHTML = `A ${existing.role} named ${first_name} ${last_name} already exists. ` +
+      `<button class="btn-sm accent" style="margin-left:4px;padding:2px 10px;font-size:11px" onclick="confirmLinkExisting(${existing.id})">Link existing account</button>`;
+    errEl.style.display = 'block';
+  } catch(e) {
+    errEl.textContent = `A user named ${first_name} ${last_name} already exists, but could not be looked up for linking (${e.message}).`;
+    errEl.style.display = 'block';
+  }
+}
+
+async function confirmLinkExisting(patientId) {
+  const errEl = document.getElementById('ap-error');
+  try {
+    await apiFetch('/users/link', {
+      method: 'POST',
+      body: JSON.stringify({ patient_id: patientId })
+    });
+    hideAddPatientModal();
+    renderPatientsPage();
+  } catch(e) {
+    errEl.textContent = e.message;
+    errEl.style.display = 'block';
+  }
+}
+
+function selectPatientDetail(id, el) {
+  document.querySelectorAll('.patient-row').forEach(r=>r.classList.remove('selected'));
+  el.classList.add('selected');
+  const p = (window._patientsCache||[]).find(x=>x.id===id);
+  if (p) { selectedPatient = p; renderPatientDetail(p); }
+}
+
+function renderPatientDetail(p) {
+  const panel = document.getElementById('patient-detail-panel');
+  if (!panel) return;
+  const t = p.tests[0];
+  const ratio = t ? t.fev1_fvc_ratio : null;
+  const interp = ratio ? interpretation(ratio) : 'no_data';
+  panel.innerHTML = `
+    <div class="card fade-in">
+      <div class="card-header" style="padding-bottom:14px;border-bottom:1px solid var(--border)">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="patient-avatar" style="background:${p.color};width:44px;height:44px;font-size:16px">${p.name.split(' ').map(w=>w[0]).join('').slice(0,2)}</div>
+          <div>
+            <div style="font-size:16px;font-weight:600">${p.name}</div>
+            <div style="font-size:12px;color:var(--text2)">${p.speciality} · ${p.tests.length} test${p.tests.length!==1?'s':''}</div>
+          </div>
+          <button class="btn-sm accent" style="margin-left:auto" onclick="openPatientById(${p.id})">Full analysis →</button>
+        </div>
+      </div>
+      <div class="card-body">
+        ${t ? `
+        <div class="param-grid">
+          <div class="param-box"><div class="param-name">FVC</div><div class="param-val">${t.fvc.toFixed(2)}<span class="param-unit"> L</span></div></div>
+          <div class="param-box"><div class="param-name">FEV1</div><div class="param-val">${t.fev1.toFixed(2)}<span class="param-unit"> L</span></div></div>
+          <div class="param-box"><div class="param-name">FEV1/FVC</div>
+            <div class="param-val" style="color:${ratio>=0.7?'var(--accent2)':ratio>=0.6?'var(--warn)':'var(--danger)'}">${(ratio*100).toFixed(0)}<span class="param-unit">%</span></div>
+          </div>
+        </div>
+        <div class="interpretation-box ${interp==='normal'?'interp-ok':interp==='mild_obstruction'?'interp-warn':'interp-bad'}" style="margin-top:14px">
+          <strong>${interp==='normal'?'✓ Normal lung function':interp==='mild_obstruction'?'⚠ Mild obstructive pattern':'⛔ Moderate obstruction'}</strong>
+        </div>` : '<div class="empty-state" style="padding:20px"><div class="empty-sub">No test data yet</div></div>'}
+        <div style="margin-top:14px">
+          <div class="section-label">Test history</div>
+          <table class="data-table">
+            <tr><th>Date</th><th>FVC</th><th>FEV1</th><th>PEF</th><th>Ratio</th></tr>
+            ${p.tests.map(t=>`<tr>
+              <td>${t.recorded_at.slice(0,10)}</td>
+              <td>${t.fvc!=null?t.fvc.toFixed(2):'—'}</td>
+              <td>${t.fev1!=null?t.fev1.toFixed(2):'—'}</td>
+              <td>${t.pef!=null?t.pef.toFixed(1):'—'}</td>
+              <td>${t.fev1_fvc_ratio!=null?`<span class="tag ${t.fev1_fvc_ratio>=0.7?'tag-ok':t.fev1_fvc_ratio>=0.6?'tag-warn':'tag-bad'}">${(t.fev1_fvc_ratio*100).toFixed(0)}%</span>`:'—'}</td>
+            </tr>`).join('')}
+          </table>
+        </div>
+      </div>
+    </div>`;
+}
+
+async function openPatientById(id) {
+  let p = (window._patientsCache||[]).find(x=>x.id===id);
+  if (!p) {
+    try {
+      const pts = await apiFetch('/users/patients');
+      const testsPerPatient = await Promise.all(pts.map(pt=>apiFetch(`/tests/patient/${pt.id}`).then(t=>t).catch(()=>[])));
+      pts.forEach((pt,i)=>{ pt.tests=testsPerPatient[i]; pt.color=patientColor(pt.id); pt.name=`${pt.first_name} ${pt.last_name}`; });
+      window._patientsCache = pts;
+      p = pts.find(x=>x.id===id);
+    } catch(e) { return; }
+  }
+  if (!p) return;
+  selectedPatient = p;
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.nav-btn')[2].classList.add('active');
+  renderAnalysisPage(p);
+}
+
+async function renderAnalysisPage(p) {
+  const main = document.getElementById('main-content');
+  if (!p.tests) {
+    main.innerHTML = `<div class="page active fade-in"><div class="empty-state"><div class="empty-icon">⏳</div><div class="empty-title">Loading...</div></div></div>`;
+    try {
+      p.tests = await apiFetch(`/tests/patient/${p.id}`);
+    } catch(e) { p.tests = []; }
+  }
+
+  const t = p.tests[0];
+  if (!t) {
+    main.innerHTML = `<div class="page active fade-in"><div class="empty-state"><div class="empty-icon">📋</div><div class="empty-title">No tests yet</div><div class="empty-sub">This patient has not submitted any spirometry data yet.</div></div></div>`;
+    return;
+  }
+  const ratio = t.fev1_fvc_ratio;
+  const interp = interpretation(ratio);
+
+  main.innerHTML = `
+    <div class="page active fade-in">
+      <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px">
+        <div>
+          <div class="page-title">Analysis — <span>${p.name}</span></div>
+          <div class="page-sub">${p.speciality}</div>
+        </div>
+        <div class="inline-row">
+          <select style="padding:7px 12px;border-radius:var(--radius-xs);border:1px solid var(--border2);background:var(--card);font-family:var(--font);font-size:13px;color:var(--text)" id="test-select" onchange="switchTest()">
+            ${p.tests.map((tt,i)=>`<option value="${i}" ${i===0?'selected':''}>${tt.recorded_at.slice(0,10)} — Test #${tt.id}</option>`).join('')}
+          </select>
+          <button class="btn-sm" onclick="showPage('patients',document.querySelectorAll('.nav-btn')[1])">← Back</button>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card ${interp==='normal'?'green':'warn'}">
+          <div class="stat-label">FVC</div>
+          <div class="stat-value">${t.fvc!=null?t.fvc.toFixed(2):'—'}<span class="stat-unit">L</span></div>
+          <div class="stat-ref">Forced Vital Capacity</div>
+        </div>
+        <div class="stat-card ${interp==='normal'?'green':'warn'}">
+          <div class="stat-label">FEV1</div>
+          <div class="stat-value">${t.fev1!=null?t.fev1.toFixed(2):'—'}<span class="stat-unit">L</span></div>
+          <div class="stat-ref">Volume in 1st second</div>
+        </div>
+        <div class="stat-card ${ratio>=0.7?'green':ratio>=0.6?'warn':'neutral'}">
+          <div class="stat-label">FEV1/FVC</div>
+          <div class="stat-value" style="color:${ratio>=0.7?'var(--accent2)':ratio>=0.6?'var(--warn)':'var(--danger)'}">
+            ${ratio!=null?(ratio*100).toFixed(0):'—'}<span class="stat-unit">%</span>
+          </div>
+          <div class="stat-ref">Key obstruction index</div>
+          <div class="stat-status ${ratio>=0.7?'status-ok':ratio>=0.6?'status-warn':'status-bad'}">
+            <div class="status-dot ${ratio>=0.7?'status-dot-ok':ratio>=0.6?'status-dot-warn':'status-dot-bad'}"></div>
+            ${interp==='normal'?'Normal':interp==='mild_obstruction'?'Mild obstruction':'Moderate obstruction'}
+          </div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-label">PEF</div>
+          <div class="stat-value">${t.pef!=null?t.pef.toFixed(1):'—'}<span class="stat-unit">L/s</span></div>
+          <div class="stat-ref">Peak Expiratory Flow</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Flow–time curve</div><div class="card-sub">Expiratory flow vs time</div></div>
+          <div class="card-body"><div class="chart-wrap-tall"><canvas id="flow-time-chart"></canvas></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Flow–volume loop</div><div class="card-sub">Clinical spirometry curve</div></div>
+          <div class="card-body"><div class="chart-wrap-tall"><canvas id="flow-vol-chart"></canvas></div></div>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:16px">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Parameter trend</div><div class="card-sub">FVC and FEV1 over all tests</div></div>
+          <div class="card-body"><div class="chart-wrap"><canvas id="hist-chart"></canvas></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Clinical interpretation</div><div class="card-sub">Based on ATS/ERS guidelines</div></div>
+          <div class="card-body">
+            <div class="interpretation-box ${interp==='normal'?'interp-ok':interp==='mild_obstruction'?'interp-warn':'interp-bad'}">
+              <strong>${interp==='normal'?'✓ Normal lung function':interp==='mild_obstruction'?'⚠ Mild obstructive pattern':'⛔ Moderate obstructive pattern'}</strong><br><br>
+              ${interp==='normal'
+                ?`FEV1/FVC of ${(ratio*100).toFixed(0)}% is within normal limits (≥70%).`
+                :interp==='mild_obstruction'
+                ?`FEV1/FVC of ${(ratio*100).toFixed(0)}% indicates mild airflow limitation. Consider bronchodilator test.`
+                :`FEV1/FVC of ${(ratio*100).toFixed(0)}% indicates significant obstruction. Immediate review recommended.`}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+  setTimeout(() => drawAnalysisCharts(p, 0), 80);
+}
+
+async function drawAnalysisCharts(p, testIdx) {
+  const t = p.tests[testIdx];
+  if (!t) return;
+
+  // Summary rows don't include samples — always fetch the full test detail
+  let samples = [];
+  try {
+    const fullTest = await apiFetch(`/tests/${t.id}`);
+    samples = JSON.parse(fullTest.samples || '[]');
+  } catch(e) {
+    console.warn('Could not load samples for test', t.id, e);
+  }
+
+  const times = samples.map(s => (s.t_ms/1000).toFixed(2));
+  const flows = samples.map(s => s.flow_ls);
+  const vols  = [];
+  let cumVol  = 0;
+  for (let i=0; i<samples.length; i++) {
+    if (i > 0) cumVol += flows[i] * (samples[i].t_ms - samples[i-1].t_ms) / 1000;
+    vols.push(+cumVol.toFixed(3));
+  }
+
+  if (flowChart) { flowChart.destroy(); flowChart = null; }
+  if (fvChart)   { fvChart.destroy();   fvChart = null; }
+  if (histChart) { histChart.destroy(); histChart = null; }
+
+  const baseOpts = { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, elements:{point:{radius:0}} };
+
+  const c1 = document.getElementById('flow-time-chart');
+  if (c1) flowChart = new Chart(c1, {
+    type:'line',
+    data:{ labels:times, datasets:[{ data:flows, borderColor:'#2563c7', backgroundColor:'rgba(37,99,199,0.08)', fill:true, tension:0.4, borderWidth:2 }] },
+    options:{...baseOpts, scales:{
+      x:{title:{display:true,text:'Time (s)',font:{size:11}},ticks:{maxTicksLimit:7,font:{size:11}},grid:{color:'rgba(0,0,0,0.05)'}},
+      y:{title:{display:true,text:'Flow (L/s)',font:{size:11}},ticks:{font:{size:11}},grid:{color:'rgba(0,0,0,0.05)'}}
+    }}
+  });
+
+  const c2 = document.getElementById('flow-vol-chart');
+  if (c2) fvChart = new Chart(c2, {
+    type:'line',
+    data:{ labels:vols.map(v=>v.toFixed(2)), datasets:[{ data:flows, borderColor:'#0e9e6e', backgroundColor:'rgba(14,158,110,0.08)', fill:true, tension:0.4, borderWidth:2 }] },
+    options:{...baseOpts, scales:{
+      x:{title:{display:true,text:'Volume (L)',font:{size:11}},ticks:{maxTicksLimit:7,font:{size:11}},grid:{color:'rgba(0,0,0,0.05)'}},
+      y:{title:{display:true,text:'Flow (L/s)',font:{size:11}},ticks:{font:{size:11}},grid:{color:'rgba(0,0,0,0.05)'}}
+    }}
+  });
+
+  const c3 = document.getElementById('hist-chart');
+  if (c3) histChart = new Chart(c3, {
+    type:'line',
+    data:{
+      labels: p.tests.map(t=>t.recorded_at.slice(0,10)).reverse(),
+      datasets:[
+        { label:'FVC (L)',  data:p.tests.map(t=>t.fvc).reverse(),  borderColor:'#2563c7', backgroundColor:'transparent', tension:0.3, borderWidth:2, pointRadius:4, pointBackgroundColor:'#2563c7' },
+        { label:'FEV1 (L)', data:p.tests.map(t=>t.fev1).reverse(), borderColor:'#0e9e6e', backgroundColor:'transparent', tension:0.3, borderWidth:2, pointRadius:4, pointBackgroundColor:'#0e9e6e' },
+      ]
+    },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:true,position:'top',labels:{font:{size:11},boxWidth:12}}},
+      scales:{ x:{ticks:{font:{size:11}},grid:{color:'rgba(0,0,0,0.05)'}}, y:{ticks:{font:{size:11}},grid:{color:'rgba(0,0,0,0.05)'}} }
+    }
+  });
+}
+
+async function switchTest() {
+  const sel = document.getElementById('test-select');
+  if (!sel || !selectedPatient) return;
+  await drawAnalysisCharts(selectedPatient, parseInt(sel.value));
+}
+
+// ── PATIENT PAGES ─────────────────────────────────────────────────
+async function renderPatientPage(page) {
+  const main = document.getElementById('main-content');
+
+  if (page === 'my-results') {
+    main.innerHTML = `<div class="page active fade-in"><div class="empty-state"><div class="empty-icon">⏳</div><div class="empty-title">Loading your results...</div></div></div>`;
+    try {
+      const tests = await apiFetch('/tests/my');
+      if (tests.length === 0) {
+        main.innerHTML = `<div class="page active fade-in"><div class="empty-state"><div class="empty-icon">📋</div><div class="empty-title">No tests yet</div><div class="empty-sub">Your results will appear here automatically once your spirometer uploads a test.</div></div></div>`;
+        return;
+      }
+      const t = tests[0];
+      const ratio = t.fev1_fvc_ratio;
+      const interp = interpretation(ratio);
+
+      main.innerHTML = `
+        <div class="page active fade-in">
+          <div class="page-header">
+            <div class="page-title">Your <span>results</span></div>
+            <div class="page-sub">Latest spirometry analysis — ${t.recorded_at.slice(0,10)}</div>
+          </div>
+          <div class="stats-row">
+            <div class="stat-card ${interp==='normal'?'green':'warn'}">
+              <div class="stat-label">FVC</div><div class="stat-value">${t.fvc!=null?t.fvc.toFixed(2):'—'}<span class="stat-unit">L</span></div><div class="stat-ref">Forced Vital Capacity</div>
+            </div>
+            <div class="stat-card ${interp==='normal'?'green':'warn'}">
+              <div class="stat-label">FEV1</div><div class="stat-value">${t.fev1!=null?t.fev1.toFixed(2):'—'}<span class="stat-unit">L</span></div><div class="stat-ref">Volume in 1st second</div>
+            </div>
+            <div class="stat-card ${ratio>=0.7?'green':'warn'}">
+              <div class="stat-label">FEV1/FVC</div>
+              <div class="stat-value" style="color:${ratio>=0.7?'var(--accent2)':'var(--warn)'}">${ratio!=null?(ratio*100).toFixed(0):'—'}<span class="stat-unit">%</span></div>
+              <div class="stat-ref">Key index ≥70% normal</div>
+            </div>
+            <div class="stat-card blue">
+              <div class="stat-label">PEF</div><div class="stat-value">${t.pef!=null?t.pef.toFixed(1):'—'}<span class="stat-unit">L/s</span></div><div class="stat-ref">Peak Expiratory Flow</div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><div class="card-title">Your flow–time curve</div><div class="card-sub">Most recent test · ${t.recorded_at.slice(0,10)}</div></div>
+              <div class="card-body"><div class="chart-wrap-tall"><canvas id="p-flow-chart"></canvas></div></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">Your progress</div><div class="card-sub">FVC and FEV1 over time</div></div>
+              <div class="card-body"><div class="chart-wrap-tall"><canvas id="p-hist-chart"></canvas></div></div>
+            </div>
+          </div>
+          <div class="card" style="margin-top:16px">
+            <div class="card-header"><div class="card-title">What your results mean</div></div>
+            <div class="card-body">
+              <div class="interpretation-box ${interp==='normal'?'interp-ok':interp==='mild_obstruction'?'interp-warn':'interp-bad'}">
+                ${interp==='normal'
+                  ?'<strong>✓ Your lungs are functioning normally.</strong> Your FEV1/FVC ratio is within healthy limits.'
+                  :'<strong>⚠ Your results show some airflow limitation.</strong> Please consult your doctor for further evaluation.'}
+              </div>
+              <div style="margin-top:16px">
+                <div class="section-label">All your tests</div>
+                <table class="data-table">
+                  <tr><th>Date</th><th>FVC (L)</th><th>FEV1 (L)</th><th>PEF (L/s)</th><th>FEV1/FVC</th></tr>
+                  ${tests.map(tt=>`<tr>
+                    <td>${tt.recorded_at.slice(0,10)}</td>
+                    <td>${tt.fvc!=null?tt.fvc.toFixed(2):'—'}</td>
+                    <td>${tt.fev1!=null?tt.fev1.toFixed(2):'—'}</td>
+                    <td>${tt.pef!=null?tt.pef.toFixed(1):'—'}</td>
+                    <td>${tt.fev1_fvc_ratio!=null?`<span class="tag ${tt.fev1_fvc_ratio>=0.7?'tag-ok':tt.fev1_fvc_ratio>=0.6?'tag-warn':'tag-bad'}">${(tt.fev1_fvc_ratio*100).toFixed(0)}%</span>`:'—'}</td>
+                  </tr>`).join('')}
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>`;
+
+      // Fetch full test detail for the chart (needs samples)
+      setTimeout(async () => {
+        try {
+          const fullTest = await apiFetch(`/tests/${t.id}`);
+          const samples = JSON.parse(fullTest.samples || '[]');
+          const times = samples.map(s=>(s.t_ms/1000).toFixed(2));
+          const flows = samples.map(s=>s.flow_ls);
+
+          const c1 = document.getElementById('p-flow-chart');
+          if (c1) new Chart(c1, {
+            type:'line',
+            data:{ labels:times, datasets:[{ data:flows, borderColor:'#2563c7', backgroundColor:'rgba(37,99,199,0.08)', fill:true, tension:0.4, borderWidth:2 }] },
+            options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, elements:{point:{radius:0}},
+              scales:{ x:{title:{display:true,text:'Time (s)',font:{size:11}},ticks:{maxTicksLimit:7,font:{size:11}},grid:{color:'rgba(0,0,0,0.05)'}},
+                       y:{title:{display:true,text:'Flow (L/s)',font:{size:11}},ticks:{font:{size:11}},grid:{color:'rgba(0,0,0,0.05)'}} }
+            }
+          });
+
+          const c2 = document.getElementById('p-hist-chart');
+          if (c2) new Chart(c2, {
+            type:'line',
+            data:{
+              labels: tests.map(tt=>tt.recorded_at.slice(0,10)).reverse(),
+              datasets:[
+                { label:'FVC', data:tests.map(tt=>tt.fvc).reverse(), borderColor:'#2563c7', backgroundColor:'transparent', tension:0.3, borderWidth:2, pointRadius:4, pointBackgroundColor:'#2563c7' },
+                { label:'FEV1', data:tests.map(tt=>tt.fev1).reverse(), borderColor:'#0e9e6e', backgroundColor:'transparent', tension:0.3, borderWidth:2, pointRadius:4, pointBackgroundColor:'#0e9e6e' }
+              ]
+            },
+            options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:true,position:'top',labels:{font:{size:11},boxWidth:12}}},
+              scales:{ x:{ticks:{font:{size:11}},grid:{color:'rgba(0,0,0,0.05)'}}, y:{ticks:{font:{size:11}},grid:{color:'rgba(0,0,0,0.05)'}} }
+            }
+          });
+        } catch(e) { console.warn('Could not load chart data:', e); }
+      }, 80);
+
+    } catch(err) {
+      main.innerHTML = `<div class="page active fade-in"><div class="empty-state"><div class="empty-icon">⚠️</div><div class="empty-title">Failed to load</div><div class="empty-sub">${err.message}</div></div></div>`;
+    }
+  }
+
+}
+</script>
+</body>
+</html>

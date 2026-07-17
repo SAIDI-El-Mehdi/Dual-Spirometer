@@ -1,0 +1,29 @@
+%% ================================================================
+%%  Résumé 
+%% ================================================================
+
+
+Ce rapport présente la conception et la réalisation de \textbf{SpiroSync},
+un spiromètre connecté et intelligent développé dans le cadre du Projet
+technique de la filière Génie Mécatronique de l'ENSA Agadir.
+\vspace{0.2cm}
+
+Le dispositif mesure le débit d'air respiratoire (expiration de l'utilisateur) par l'intermédiaire d'un
+tube de Venturi de paramètres suivantes: (\SI{25}{\milli\meter} / \SI{13}{\milli\meter},
+$\beta = 0{,}52$, $C_d = 0{,}98$) couplé à un capteur de pression différentielle
+MPXV7002DP. Le signal analogique traverse un étage de conditionnement
+(pont diviseur $A_v = 0{,}641$, filtre anti-repliement à \SI{9{,}44}{\hertz})
+avant numérisation par un ADS1115 16 bits en \IIC. Un microcontrôleur
+ESP32-C3 (RISC-V, WiFi) assure le calcul des débits via la relation de
+Bernoulli, la sauvegarde CSV sur carte SD et la transmission vers un
+serveur FastAPI.
+\vspace{0.1cm}
+
+La plateforme logicielle, développée en Python 3.11 / FastAPI / SQLite,
+gère quatre rôles distincts (médecin, coach, patient, athlète) avec
+authentification JWT et hachage bcrypt. Une interface web multi-rôles
+(HTML/CSS/JS) offre tableaux de bord, gestion des dispositifs et
+visualisation des courbes spirométriques (FVC, FEV1, PEF). La chaîne
+de traitement du signal a été entièrement simulée sous MATLAB/Simulink.
+
+\pagebreak

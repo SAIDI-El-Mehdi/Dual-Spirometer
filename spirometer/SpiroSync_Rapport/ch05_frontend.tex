@@ -1,0 +1,162 @@
+%% ================================================================
+%%  Chapitre 5 — Interface Utilisateur Web
+%% ================================================================
+\chapter{Interface utilisateur web :}
+\label{chap:frontend}
+
+\section{Architecture générale :}
+\label{sec:front_archi}
+
+L'interface web SpiroSync est un fichier HTML/CSS/JavaScript autonome
+(Single Page Application légère, sans framework) communiquant avec le
+serveur via l'API REST documentée au chapitre précédent. Cette approche
+a été retenue pour sa simplicité de déploiement : aucun build step,
+aucune dépendance npm, servie par un simple \code{python -m http.server}.
+
+Le tableau~\ref{tab:front_versions} retrace les cinq versions itératives
+développées au cours du projet.
+
+\begin{table}[H]
+\centering
+\caption{Historique des versions de l'interface web}
+\label{tab:front_versions}
+\begin{tabular}{p{1.2cm} p{3.5cm} p{8cm}}
+\toprule
+\textbf{Ver.} & \textbf{Fichier} & \textbf{Principales nouveautés} \\
+\midrule
+v1 & sp\_platform.html  & Données codées en dur (aucune API) \\
+v2 & \ldots\_v2.html            & Connexion réelle à l'API FastAPI \\
+v3 & \ldots\_v3.html            & Login prénom/nom, formulaire inscription \\
+v4 & \ldots\_v4.html            & Champ identifiant dispositif toujours visible \\
+v5 & \ldots\_v5.html            & Rôles stricts (médecin/coach), normalisation ID \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La version 5 est la version courante décrite dans ce chapitre.
+
+\section{Authentification :}
+\label{sec:front_auth}
+
+\subsection{Formulaire de connexion :}
+
+L'utilisateur saisit son prénom, son nom de famille et son mot de
+passe. La requête envoyée est :
+
+\begin{lstlisting}[style=json, caption={Requête d'authentification (JS fetch)}]
+const resp = await fetch("http://localhost:8000/auth/login", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    first_name: prénom,
+    last_name:  nom,
+    password:   mdp
+  })
+});
+const data = await resp.json();
+localStorage.setItem("spiro_token", data.access_token);
+\end{lstlisting}
+
+Le token JWT est stocké dans \code{localStorage} et injecté dans
+l'en-tête \code{Authorization: Bearer <token>} de chaque requête
+authentifiée suivante.
+
+\subsection{Gestion de session :}
+
+Au chargement de la page, la présence d'un token valide est vérifiée
+via un appel \code{GET /auth/me}. En cas d'échec (token expiré ou
+absent), l'utilisateur est redirigé vers le formulaire de connexion.
+Le rôle retourné par \code{/auth/me} détermine l'affichage du tableau
+de bord approprié.
+
+\section{Tableaux de bord par rôle :}
+\label{sec:front_dashboards}
+
+\subsection{Médecin et coach :}
+
+Le tableau de bord affiche :
+\begin{itemize}
+  \item Une barre de navigation (déconnexion, profil).
+  \item La liste des patients (médecin) ou athlètes (coach) gérés,
+        avec leurs identifiants de dispositif et la date du dernier test.
+  \item Un bouton \emph{«Ajouter un patient»} (médecin) ou
+        \emph{«Ajouter un athlète»} (coach) — le libellé est injecté
+        dynamiquement selon le rôle renvoyé par l'API.
+\end{itemize}
+
+Un clic sur un patient/athlète ouvre son historique de tests avec
+graphiques.
+
+\subsection{Patient et athlète :}
+
+Ces rôles voient uniquement leurs propres tests spirométriques, classés
+par date. Ils ne peuvent ni créer d'autres comptes ni consulter les
+données d'autres utilisateurs.
+
+\section{Formulaire d'inscription d'un patient / athlète :}
+\label{sec:front_inscription}
+
+Le formulaire d'inscription, accessible uniquement aux médecins et
+coachs, comporte :
+\begin{itemize}
+  \item Prénom et nom (champs texte) ;
+  \item Identifiant de dispositif (champ texte, toujours visible en v5) ;
+  \item Bouton «Créer».
+\end{itemize}
+
+\subsection{Normalisation de l'identifiant de dispositif :}
+
+Une normalisation JavaScript côté client garantit la cohérence des
+identifiants avant envoi au serveur :
+
+\begin{lstlisting}[style=python, caption={Normalisation de l'ID dispositif (JavaScript)}]
+function normalizeDeviceId(raw) {
+  // "spiro003", "spiro-003", "SPIRO003", "SPIRO 003" → "SPIRO-003"
+  const cleaned = raw.trim()
+                     .toUpperCase()
+                     .replace(/[^A-Z0-9]/g, ""); // retire espaces, tirets
+  const match = cleaned.match(/^SPIRO(\d+)$/);
+  if (!match) return null;
+  const num = parseInt(match[1], 10);
+  return "SPIRO-" + String(num).padStart(3, "0");
+}
+\end{lstlisting}
+
+Exemples de normalisation : \code{spiro003} $\to$ \code{SPIRO-003},
+\code{SPIRO 3} $\to$ \code{SPIRO-003}, \code{spiro-12} $\to$
+\code{SPIRO-012}.
+
+\section{Visualisation des tests spirométriques}
+\label{sec:front_graphiques}
+
+\subsection{Chargement des données}
+
+Au clic sur un test dans la liste, une requête
+\code{GET /tests/\{id\}} récupère les échantillons bruts stockés en
+JSON. Ces données sont transmises à Chart.js pour tracé.
+
+\subsection{Courbe débit-temps}
+
+Le graphique principal trace le débit volumique $Q(t)$ en
+\si{\liter\per\second} en fonction du temps (en ms). Trois marqueurs
+horizontaux indiquent PEF, et deux verticaux délimitent la fenêtre de
+calcul FEV1 (0 à \SI{1000}{\milli\second}).
+
+\subsection{Indicateurs numériques}
+
+Quatre valeurs clés sont affichées en évidence :
+\begin{itemize}
+  \item FVC (litres) avec code couleur (vert si $> 80\,\%$ prédit) ;
+  \item FEV1 (litres) ;
+  \item PEF (L/s) ;
+  \item Ratio FEV1/FVC (\%) avec interprétation textuelle
+        (normal / obstruction légère / sévère).
+\end{itemize}
+
+\section{Gestion des dispositifs}
+\label{sec:front_devices}
+
+La section \emph{Dispositifs} (accessible au médecin/coach) liste les
+spiromètres SPIRO-001 à SPIRO-020 avec leur état (libre / attribué à
+Prénom Nom). Un bouton \emph{Attribuer} ouvre une liste des
+patients/athlètes sans dispositif, permettant l'association en un clic.

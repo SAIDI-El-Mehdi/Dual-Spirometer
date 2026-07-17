@@ -1,0 +1,315 @@
+%% ================================================================
+%%  Chapitre 4 — Architecture Logicielle : Serveur FastAPI
+%% ================================================================
+\chapter{Architecture logicielle — Serveur FastAPI :}
+\label{chap:backend}
+
+\section{Stack technologique :}
+\label{sec:stack}
+
+Le serveur SpiroSync repose sur une pile logicielle légère et cohérente avec les besoins du projet. Les technologies utilisées sont résumées dans le tableau~\ref{tab:stack}.
+
+\begin{table}[H]
+\centering
+\caption{Stack technique du serveur}
+\label{tab:stack}
+\begin{tabular}{p{3cm} p{2cm} p{8cm}}
+\toprule
+\textbf{Technologie} & \textbf{Version} & \textbf{Rôle dans le système} \\
+\midrule
+Python & 3.11 & Langage principal utilisé pour implémenter l'API, la logique métier et le traitement des données. \\
+FastAPI & 0.103 & Framework web permettant de créer une API REST rapide, structurée et automatiquement documentée. \\
+Uvicorn & 0.23 & Serveur ASGI chargé d'exécuter l'application FastAPI localement. \\
+Pydantic & 1.10 & Validation des données échangées entre le frontend, le backend et les dispositifs. \\
+SQLAlchemy & 1.4 & ORM permettant de manipuler la base de données avec des classes Python. \\
+SQLite & 3.x & Base de données embarquée utilisée pour stocker utilisateurs, dispositifs et tests. \\
+bcrypt & 4.0 & Hachage sécurisé des mots de passe utilisateurs. \\
+PyJWT & 2.8 & Génération et vérification des tokens JWT utilisés pour sécuriser l'accès à l'API. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Le choix de cette stack est adapté à un prototype académique : elle ne nécessite pas d'infrastructure lourde, reste portable entre Windows et Linux et permet un déploiement local simple. Python 3.11 est conservé pour garantir la compatibilité avec Pydantic~1.10 et SQLAlchemy~1.4.
+
+\section{Architecture logique du backend :}
+\label{sec:back_architecture}
+
+Le serveur est organisé en plusieurs couches logicielles. Chaque couche possède une responsabilité précise afin de séparer la logique métier, la sécurité, l'accès aux données et l'exposition des endpoints REST.
+\vspace{1cm}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  box/.style={rectangle, rounded corners=5pt, draw=ensa_blue, fill=ensa_blue!8, thick, minimum width=4.5cm, minimum height=1cm, align=center},
+  arrow/.style={->, thick, draw=ensa_blue}
+]
+\node[box] (front) at (0,0) {Interface Web\\HTML/CSS/JavaScript};
+\node[box] (api) at (0,-1.8) {API REST\\FastAPI};
+\node[box] (auth) at (-5,-3.6) {Module sécurité\\JWT + bcrypt};
+\node[box] (business) at (0,-3.6) {Logique métier\\Utilisateurs, tests, dispositifs};
+\node[box] (schemas) at (5,-3.6) {Validation\\Pydantic};
+\node[box] (orm) at (0,-5.4) {ORM\\SQLAlchemy};
+\node[box] (db) at (0,-7.2) {Base de données\\SQLite};
+
+\draw[arrow] (front) -- node[right]{requêtes HTTP/JSON} (api);
+\draw[arrow] (api) -- (auth);
+\draw[arrow] (api) -- (business);
+\draw[arrow] (api) -- (schemas);
+\draw[arrow] (business) -- (orm);
+\draw[arrow] (orm) -- (db);
+\end{tikzpicture}
+\vspace{0.5cm}
+\caption{Architecture logique du serveur FastAPI}
+\label{fig:backend_architecture_logique}
+\end{figure}
+
+Le frontend communique avec le backend via des requêtes HTTP. Le backend valide les données entrantes à l'aide de Pydantic, applique les règles métier, puis persiste les informations dans la base SQLite via SQLAlchemy.
+
+\section{Structure du projet :}
+\label{sec:structure}
+
+Le projet backend est organisé autour d'un fichier principal, de modèles de données, de schémas de validation et de routeurs spécialisés.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  dir/.style={font=\ttfamily\footnotesize, anchor=west},
+  file/.style={font=\ttfamily\footnotesize\color{ensa_blue}, anchor=west}
+]
+\node[dir] at (0,0)     {version5/};
+\node[file]at (0.5,-0.4){main.py};
+\node[file]at (0.5,-0.8){database.py};
+\node[file]at (0.5,-1.2){models.py};
+\node[file]at (0.5,-1.6){schemas.py};
+\node[file]at (0.5,-2.0){auth.py};
+\node[file]at (0.5,-2.4){seed.py};
+\node[file]at (0.5,-2.8){requirements.txt};
+\node[dir] at (0.5,-3.2){routers/};
+\node[file]at (1.0,-3.6){auth\_router.py};
+\node[file]at (1.0,-4.0){users\_router.py};
+\node[file]at (1.0,-4.4){tests\_router.py};
+\node[file]at (1.0,-4.8){device\_router.py};
+\end{tikzpicture}
+\caption{Arborescence simplifiée du serveur}
+\label{fig:arbo_back}
+\end{figure}
+
+\begin{itemize}
+  \item \code{main.py} initialise l'application FastAPI, configure le CORS et enregistre les routeurs.
+  \item \code{database.py} configure la connexion SQLite et la session SQLAlchemy.
+  \item \code{models.py} définit les tables persistantes.
+  \item \code{schemas.py} définit les structures de données validées par Pydantic.
+  \item \code{auth.py} contient les fonctions liées au hachage, à la création et à la validation des tokens.
+  \item \code{routers/} regroupe les endpoints par domaine fonctionnel.
+\end{itemize}
+
+\section{Modèles de données :}
+\label{sec:modeles}
+
+Le modèle de données repose sur trois entités principales : les utilisateurs, les dispositifs et les tests spirométriques.
+
+\subsection{Table \code{users} :}
+
+\begin{lstlisting}[style=python, caption={Modèle SQLAlchemy — User}]
+class User(Base):
+    __tablename__ = "users"
+
+    id         = Column(Integer, primary_key=True, index=True)
+    first_name = Column(String, nullable=False)
+    last_name  = Column(String, nullable=False)
+    role       = Column(String, nullable=False)
+    password   = Column(String, nullable=False)
+    device_id  = Column(String, nullable=True)
+    linked_to  = Column(Integer, ForeignKey("users.id"), nullable=True)
+\end{lstlisting}
+
+Cette table centralise tous les profils de la plateforme : médecin, coach, patient et athlète. La colonne \code{linked\_to} permet de relier un patient à son médecin ou un athlète à son coach. La colonne \code{device\_id} est renseignée uniquement pour les utilisateurs qui possèdent un spiromètre.
+
+\subsection{Table \code{devices} :}
+
+\begin{lstlisting}[style=python, caption={Modèle SQLAlchemy — Device}]
+class Device(Base):
+    __tablename__ = "devices"
+
+    id          = Column(Integer, primary_key=True)
+    device_id   = Column(String, unique=True, nullable=False)
+    assigned_to = Column(Integer, nullable=True)
+\end{lstlisting}
+
+Chaque spiromètre possède un identifiant unique de type \code{SPIRO-XXX}. Cette structure permet d'éviter la confusion entre les mesures de plusieurs patients et facilite l'attribution contrôlée d'un dispositif à un seul utilisateur.
+
+\subsection{Table \code{tests} :}
+
+\begin{lstlisting}[style=python, caption={Modèle SQLAlchemy — SpiroTest}]
+class SpiroTest(Base):
+    __tablename__ = "tests"
+
+    id         = Column(Integer, primary_key=True, index=True)
+    device_id  = Column(String, ForeignKey("devices.device_id"))
+    timestamp  = Column(DateTime, default=datetime.utcnow)
+    fvc        = Column(Float)
+    fev1       = Column(Float)
+    pef        = Column(Float)
+    ratio      = Column(Float)
+    samples    = Column(Text)
+\end{lstlisting}
+
+La table \code{tests} stocke les résultats calculés ainsi que les échantillons bruts. Les échantillons sont sauvegardés sous forme de texte JSON afin d'être facilement reconstruits côté frontend pour la visualisation graphique.
+
+\section{Flux de données : du CSV au tableau de bord :}
+\label{sec:back_flux_csv_dashboard}
+
+Le rôle du backend est central dans le passage des mesures respiratoires depuis le fichier CSV jusqu'à leur affichage dans le dashboard.
+
+\begin{enumerate}
+  \item Le spiromètre collecte les mesures de débit pendant l'expiration forcée.
+  \item Les données sont organisées sous forme de fichier CSV ou de structure équivalente.
+  \item Le backend reçoit les données via un endpoint dédié.
+  \item Pydantic vérifie la structure des champs reçus : identifiant du dispositif, valeurs FVC, FEV1, PEF, ratio et échantillons.
+  \item SQLAlchemy transforme les objets Python en enregistrements SQL.
+  \item SQLite conserve les résultats du test.
+  \item Le frontend interroge l'API pour récupérer les tests accessibles à l'utilisateur connecté.
+  \item Les données sont renvoyées au format JSON et affichées dans le dashboard.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  step/.style={rectangle, rounded corners=4pt, draw=ensa_blue, fill=ensa_blue!8, thick, minimum width=2.5cm, minimum height=0.9cm, align=center, font=\footnotesize},
+  arr/.style={->, thick, draw=ensa_blue}
+]
+\node[step] (esp) at (0,0) {ESP32};
+\node[step] (csv) at (2.9,0) {CSV};
+\node[step] (api) at (5.8,0) {FastAPI};
+\node[step] (pyd) at (8.7,0) {Pydantic};
+\node[step] (orm) at (11.6,0) {SQLAlchemy};
+\node[step] (db)  at (14.5,0) {SQLite};
+\node[step] (dash) at (17.4,0) {Dashboard};
+
+\draw[arr] (esp) -- (csv);
+\draw[arr] (csv) -- (api);
+\draw[arr] (api) -- (pyd);
+\draw[arr] (pyd) -- (orm);
+\draw[arr] (orm) -- (db);
+\draw[arr] (db) -- (dash);
+\end{tikzpicture}
+\caption{Chaîne logicielle de traitement des données spirométriques}
+\label{fig:csv_dashboard_backend}
+\end{figure}
+
+\section{API REST — Endpoints :}
+\label{sec:api}
+
+\subsection{Authentification — \code{/auth} :}
+
+\begin{table}[H]
+\centering
+\caption{Endpoints du routeur \code{auth\_router}}
+\label{tab:auth_ep}
+\begin{tabular}{p{2cm} p{4cm} p{3cm} p{6cm}}
+\toprule
+\textbf{Méthode} & \textbf{URL} & \textbf{Auth} & \textbf{Description} \\
+\midrule
+POST & \code{/auth/login} & Aucune & Vérifie les identifiants et retourne un token JWT. \\
+GET & \code{/auth/me} & Bearer & Retourne le profil de l'utilisateur connecté. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Utilisateurs — \code{/users} :}
+
+\begin{table}[H]
+\centering
+\caption{Endpoints du routeur \code{users\_router}}
+\label{tab:users_ep}
+\begin{tabular}{p{2cm} p{4cm} p{3.5cm} p{5.5cm}}
+\toprule
+\textbf{Méthode} & \textbf{URL} & \textbf{Rôle requis} & \textbf{Description} \\
+\midrule
+POST & \code{/users/register} & Médecin / Coach & Crée un patient ou un athlète. \\
+GET & \code{/users/patients} & Médecin & Liste les patients du médecin connecté. \\
+GET & \code{/users/athletes} & Coach & Liste les athlètes du coach connecté. \\
+GET & \code{/users/search} & Médecin / Coach & Recherche un utilisateur par nom. \\
+POST & \code{/users/link} & Médecin / Coach & Associe un utilisateur existant. \\
+DELETE & \code{/users/unlink/\{id\}} & Médecin / Coach & Supprime une association. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La règle métier principale est la séparation stricte des rôles : un médecin gère uniquement des patients, tandis qu'un coach gère uniquement des athlètes. Cette règle est appliquée côté backend afin d'empêcher toute incohérence même si le frontend est modifié.
+
+\subsection{Tests spirométriques — \code{/tests} :}
+
+\begin{table}[H]
+\centering
+\caption{Endpoints du routeur \code{tests\_router}}
+\label{tab:tests_ep}
+\begin{tabular}{p{2cm} p{4cm} p{3.5cm} p{5.5cm}}
+\toprule
+\textbf{Méthode} & \textbf{URL} & \textbf{Auth} & \textbf{Description} \\
+\midrule
+POST & \code{/tests/} & Dispositif & Enregistre un test provenant du spiromètre. \\
+GET & \code{/tests/} & Bearer & Liste les tests accessibles à l'utilisateur. \\
+GET & \code{/tests/\{id\}} & Bearer & Retourne les détails d'un test. \\
+DELETE & \code{/tests/\{id\}} & Médecin / Coach & Supprime un test autorisé. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Dispositifs — \code{/devices} :}
+
+Le routeur des dispositifs permet d'identifier les spiromètres disponibles, de vérifier leur état et de les associer à un utilisateur. Il répond directement aux exigences liées à l'identification unique \code{SPIRO-XXX} et à l'association contrôlée d'un dispositif à un seul patient ou athlète.
+
+\section{Sécurité :}
+\label{sec:securite}
+
+La sécurité du backend repose sur deux mécanismes complémentaires : le hachage des mots de passe avec bcrypt et l'authentification par token JWT.
+
+\subsection{Hachage des mots de passe :}
+
+Les mots de passe ne sont jamais stockés en clair. Avant l'insertion dans la base, ils sont transformés en empreinte bcrypt. Lors de la connexion, le mot de passe saisi est comparé à cette empreinte.
+
+\begin{lstlisting}[style=python, caption={Principe de hachage bcrypt}]
+def hash_password(plain: str) -> str:
+    salt = bcrypt.gensalt(rounds=12)
+    return bcrypt.hashpw(plain.encode("utf-8"), salt).decode("utf-8")
+
+def verify_password(plain: str, hashed: str) -> bool:
+    return bcrypt.checkpw(plain.encode("utf-8"), hashed.encode("utf-8"))
+\end{lstlisting}
+
+\subsection{Authentification JWT :}
+
+Après une connexion réussie, le serveur génère un token signé contenant l'identifiant de l'utilisateur, son rôle et une date d'expiration. Ce token est ensuite envoyé par le frontend dans l'en-tête \code{Authorization}.
+
+\begin{lstlisting}[style=python, caption={Structure logique du token JWT}]
+payload = {
+    "sub": str(user.id),
+    "role": user.role,
+    "exp": datetime.utcnow() + timedelta(hours=24)
+}
+token = jwt.encode(payload, SECRET_KEY, algorithm="HS256")
+\end{lstlisting}
+
+Cette stratégie évite de maintenir une session serveur et facilite l'utilisation de l'API par une interface web ou par d'autres clients.
+\pagebreak
+\section{Initialisation de la base de données :}
+\label{sec:seed}
+
+Le script \code{seed.py} initialise la base avec des comptes de démonstration et une liste de dispositifs disponibles. Ces données facilitent les tests fonctionnels de la plateforme.
+
+\begin{table}[H]
+\centering
+\caption{Exemples de comptes de démonstration}
+\label{tab:seed}
+\begin{tabular}{p{4cm} p{2.5cm} p{3cm} p{3.5cm}}
+\toprule
+\textbf{Utilisateur} & \textbf{Rôle} & \textbf{Dispositif} & \textbf{Gestionnaire} \\
+\midrule
+Karim Benali & Médecin & -- & -- \\
+Omar Hamza & Coach & -- & -- \\
+Yassine Meziane & Patient & SPIRO-001 & Karim Benali \\
+Sara Kaci & Athlète & SPIRO-002 & Omar Hamza \\
+\bottomrule
+\end{tabular}
+\end{table}
+

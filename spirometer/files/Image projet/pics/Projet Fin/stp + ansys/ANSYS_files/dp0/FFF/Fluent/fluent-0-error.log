@@ -1,0 +1,19 @@
+Node 0 Fatal signal raised sig = Segmentation fault
+ 2911e690 CX_Primitive_Error
+ d35fe7f0 seh_filter_exe
+ 2919b860 logical_right_shift
+ 4dbff4c0 _C_specific_handler
+ d65661a0 _chkstk
+ d6411e00 RtlLocateExtendedFeature
+ d6565b50 KiUserExceptionDispatcher
+ 29125590 CX_Surface_Centroid_Normal
+ 25968eb0 mouse_split
+ 291858e0 eval
+ 25a8a000 PRF_Command_Start
+ 25a8c840 PRF_Node_repl
+ 25a98cd0 Delay_Error
+ 2919b860 logical_right_shift
+ d588e8c0 BaseThreadInitThunk
+ d648c3d0 RtlUserThreadStart
+
+Error [node 0] [time 4/30/26 19:36:24] Abnormal Exit!

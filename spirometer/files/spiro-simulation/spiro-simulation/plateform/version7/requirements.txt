@@ -1,0 +1,7 @@
+fastapi==0.115.0
+uvicorn==0.30.6
+sqlalchemy==2.0.36
+bcrypt==4.2.0
+pyjwt==2.9.0
+pydantic==1.10.21
+python-multipart==0.0.12

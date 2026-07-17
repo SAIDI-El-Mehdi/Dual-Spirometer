@@ -1,0 +1,6 @@
+cd C:\Users\Administrator\Downloads\spiro-simulation\plateform\version7
+python -m venv spiro_venv
+spiro_venv\Scripts\activate
+pip install -r requirements.txt
+python seed.py
+python main.py

@@ -1,0 +1,38 @@
+\babel@toc {french}{}\relax 
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {2.1}{\ignorespaces Diagramme d'états du cycle de fonctionnement du système SpiroSync}}{19}{figure.caption.7}%
+\contentsline {figure}{\numberline {2.2}{\ignorespaces Architecture globale du système SpiroSync}}{21}{figure.caption.8}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Chaîne d'acquisition du signal spirométrique}}{23}{figure.caption.9}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces Vue extérieure du spiromètre SpiroSync avec et sans bouchon de protection}}{24}{figure.caption.10}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces Vue interne du spiromètre SpiroSync montrant l’intégration des composants électroniques}}{24}{figure.caption.11}%
+\contentsline {figure}{\numberline {3.4}{\ignorespaces Modélisation 3D du tube de Venturi utilisé dans le système SpiroSync}}{26}{figure.caption.13}%
+\contentsline {figure}{\numberline {3.5}{\ignorespaces Distribution de la pression dans le tube de Venturi.}}{27}{figure.caption.14}%
+\contentsline {figure}{\numberline {3.6}{\ignorespaces Distribution de la vitesse dans le tube de Venturi.}}{28}{figure.caption.15}%
+\contentsline {figure}{\numberline {3.7}{\ignorespaces Conception électronique de la carte logique du système SpiroSync}}{29}{figure.caption.16}%
+\contentsline {figure}{\numberline {3.8}{\ignorespaces Conception électronique de la carte d’alimentation du système SpiroSync}}{30}{figure.caption.17}%
+\contentsline {figure}{\numberline {3.9}{\ignorespaces Chaîne d'alimentation du SpiroSync}}{35}{figure.caption.22}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Architecture logique du serveur FastAPI}}{39}{figure.caption.26}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Arborescence simplifiée du serveur}}{40}{figure.caption.27}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Chaîne logicielle de traitement des données spirométriques}}{42}{figure.caption.28}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {5.1}{\ignorespaces Architecture générale de l'interface web}}{46}{figure.caption.33}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {6.1}{\ignorespaces Pipeline de simulation MATLAB/Simulink}}{52}{figure.caption.37}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {A.1}{\ignorespaces Tube de Venturi conçu sous CATIA.}}{62}{figure.caption.42}%
+\contentsline {figure}{\numberline {A.2}{\ignorespaces Capteur différentiel de pression MPXV7002DP.}}{62}{figure.caption.43}%
+\contentsline {figure}{\numberline {A.3}{\ignorespaces Filtre anti-repliement utilisé dans la chaîne d'acquisition.}}{63}{figure.caption.44}%
+\contentsline {figure}{\numberline {A.4}{\ignorespaces Batterie rechargeable du système.}}{63}{figure.caption.45}%
+\contentsline {figure}{\numberline {A.5}{\ignorespaces Bouton de commande utilisateur.}}{63}{figure.caption.46}%
+\contentsline {figure}{\numberline {A.6}{\ignorespaces Bouchon du dispositif.}}{64}{figure.caption.47}%
+\contentsline {figure}{\numberline {A.7}{\ignorespaces Cage supérieure du boîtier.}}{64}{figure.caption.48}%
+\contentsline {figure}{\numberline {A.8}{\ignorespaces Cage inférieure du boîtier.}}{65}{figure.caption.49}%
+\contentsline {figure}{\numberline {A.9}{\ignorespaces PCB de la carte logique du spiromètre.}}{65}{figure.caption.50}%
+\contentsline {figure}{\numberline {A.10}{\ignorespaces PCB de la carte d'alimentation.}}{66}{figure.caption.51}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {B.1}{\ignorespaces Extrait du cahier des exigences SMART du projet SpiroSync.}}{67}{figure.caption.52}%

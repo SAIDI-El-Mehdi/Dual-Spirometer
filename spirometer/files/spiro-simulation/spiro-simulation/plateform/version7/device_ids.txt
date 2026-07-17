@@ -1,0 +1,30 @@
+SpiroSync — Pre-registered Device IDs
+======================================
+These IDs are registered in the system.
+Patients and athletes must enter one of these during sign up.
+IDs marked [ASSIGNED] are already taken.
+
+SPIRO-001   [ASSIGNED → Meziane Yassine]
+SPIRO-002   [ASSIGNED → Kaci Sara]
+SPIRO-003   [ASSIGNED → Boudali Karim]
+SPIRO-004   [ASSIGNED → Tahir Omar]
+SPIRO-005   [available]
+SPIRO-006   [available]
+SPIRO-007   [available]
+SPIRO-008   [available]
+SPIRO-009   [available]
+SPIRO-010   [available]
+SPIRO-011   [available]
+SPIRO-012   [available]
+SPIRO-013   [available]
+SPIRO-014   [available]
+SPIRO-015   [available]
+SPIRO-016   [available]
+SPIRO-017   [available]
+SPIRO-018   [available]
+SPIRO-019   [available]
+SPIRO-020   [available]
+
+======================================
+Format: SPIRO-XXX (uppercase, with dash)
+======================================

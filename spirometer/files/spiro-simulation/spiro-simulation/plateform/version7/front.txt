@@ -1,0 +1,6 @@
+cd C:\Users\Administrator\Downloads\spiro-simulation\plateform\version7
+spiro_venv\Scripts\activate
+python -m http.server 3000
+
+
+http://localhost:3000/spirometer_platform_v9.html

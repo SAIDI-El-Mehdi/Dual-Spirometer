@@ -1,0 +1,235 @@
+%% ================================================================
+%%  Chapitre 5 — Interface Utilisateur Web
+%% ================================================================
+\chapter{Interface utilisateur web :}
+\label{chap:frontend}
+
+
+\section{Architecture générale :}
+\label{sec:front_archi}
+
+L'interface web SpiroSync est développée sous forme d'application web légère en HTML, CSS et JavaScript. Elle fonctionne sans framework lourd et communique avec le serveur FastAPI via des requêtes REST au format JSON.
+\vspace{2cm}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  box/.style={rectangle, rounded corners=5pt, draw=ensa_blue, fill=ensa_blue!8, thick, minimum width=4.2cm, minimum height=1cm, align=center},
+  arr/.style={->, thick, draw=ensa_blue}
+]
+\node[box] (html) at (0,0) {HTML\\structure des pages};
+\node[box] (css) at (5,0) {CSS\\style et mise en page};
+\node[box] (js) at (10,0) {JavaScript\\interactions et API};
+\node[box] (api) at (5,-2) {FastAPI\\Backend REST};
+
+\draw[arr] (html) -- (css);
+\draw[arr] (css) -- (js);
+\draw[arr] (js) -- node[right]{fetch / JSON} (api);
+\draw[arr] (api) -- node[left]{réponses JSON} (js);
+\end{tikzpicture}
+\vspace{0.5cm}
+\caption{Architecture générale de l'interface web}
+\label{fig:frontend_architecture}
+\end{figure}
+
+Cette approche a été retenue pour sa simplicité de déploiement : le fichier peut être servi par un serveur HTTP local, par exemple à l'aide de la commande \code{python -m http.server}. Elle permet également de tester rapidement l'interface en parallèle avec le serveur FastAPI.
+
+\section{Rôle des technologies frontend :}
+\label{sec:front_technologies}
+
+\begin{table}[H]
+\centering
+\caption{Rôle des technologies frontend}
+\label{tab:front_tech}
+\begin{tabular}{p{3cm} p{10cm}}
+\toprule
+\textbf{Technologie} & \textbf{Rôle} \\
+\midrule
+HTML5 & Définit la structure des pages : formulaires, boutons, tableaux, cartes de résultats et zones graphiques. \\
+CSS3 & Assure l'apparence visuelle : couleurs, espacements, typographie, mise en page responsive et hiérarchie visuelle. \\
+JavaScript & Gère la logique côté client : connexion, stockage du token, appels API, affichage conditionnel selon le rôle et mise à jour dynamique du dashboard. \\
+API REST & Canal de communication entre le frontend et le backend FastAPI. \\
+JSON & Format utilisé pour échanger les informations entre le navigateur et le serveur. \\
+Chart.js & Bibliothèque utilisée pour tracer les courbes spirométriques à partir des échantillons reçus. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Évolution de l'interface :}
+\label{sec:front_versions}
+
+Le développement de l'interface s'est fait progressivement, afin d'intégrer les fonctionnalités une par une et de vérifier leur cohérence avec le backend.
+
+\begin{table}[H]
+\centering
+\caption{Historique des versions de l'interface web}
+\label{tab:front_versions}
+\begin{tabular}{p{1.2cm} p{4cm} p{8cm}}
+\toprule
+\textbf{Ver.} & \textbf{Fichier} & \textbf{Principales nouveautés} \\
+\midrule
+v1 & \code{sp\_platform.html} & Interface statique avec données codées en dur. \\
+v2 & \code{spirometer\_platform\_v2.html} & Connexion réelle à l'API FastAPI. \\
+v3 & \code{spirometer\_platform\_v3.html} & Authentification par prénom, nom et mot de passe. \\
+v4 & \code{spirometer\_platform\_v4.html} & Ajout de la gestion des identifiants de dispositifs. \\
+v5 et plus & \code{spirometer\_platform\_vX.html} & Rôles stricts, normalisation des identifiants, amélioration du dashboard et des flux utilisateur. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Authentification côté frontend :}
+\label{sec:front_auth}
+
+\subsection{Formulaire de connexion :}
+
+L'utilisateur saisit son prénom, son nom et son mot de passe. Ces informations sont envoyées au backend via une requête \code{POST /auth/login}.
+
+\begin{lstlisting}[style=json, caption={Requête JavaScript de connexion}]
+const resp = await fetch("http://localhost:8000/auth/login", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    first_name: firstName,
+    last_name: lastName,
+    password: password
+  })
+});
+
+const data = await resp.json();
+localStorage.setItem("spiro_token", data.access_token);
+\end{lstlisting}
+
+Lorsque la connexion réussit, le token JWT est stocké dans \code{localStorage}. Il sera ajouté à toutes les requêtes nécessitant une authentification.
+
+\subsection{Gestion de session :}
+
+Au chargement de la page, le frontend vérifie si un token existe déjà. Si c'est le cas, une requête \code{GET /auth/me} est envoyée afin de récupérer le profil de l'utilisateur connecté. Si le token est absent, invalide ou expiré, l'utilisateur reste sur l'écran de connexion.
+
+\begin{lstlisting}[style=python, caption={Principe d'ajout du token dans les requêtes}]
+headers: {
+  "Content-Type": "application/json",
+  "Authorization": "Bearer " + localStorage.getItem("spiro_token")
+}
+\end{lstlisting}
+\pagebreak
+\section{Tableaux de bord par rôle :}
+\label{sec:front_dashboards}
+
+L'interface n'affiche pas les mêmes informations pour tous les utilisateurs. Le rôle renvoyé par le backend détermine les sections visibles.
+
+\subsection{Médecin :}
+
+Le médecin dispose d'un tableau de bord orienté suivi médical. Il peut consulter la liste de ses patients, créer de nouveaux patients, attribuer un dispositif et accéder à l'historique des tests.
+
+\subsection{Coach :}
+
+Le coach dispose d'un fonctionnement similaire à celui du médecin, mais limité aux athlètes. Cette séparation permet de respecter la règle métier selon laquelle un coach ne doit pas gérer des patients médicaux.
+
+\subsection{Patient et athlète :}
+
+Le patient ou l'athlète consulte uniquement ses propres tests. Il ne peut pas créer de nouveaux utilisateurs ni accéder aux données d'autres profils.
+
+\begin{table}[H]
+\centering
+\caption{Fonctionnalités visibles selon le rôle}
+\label{tab:front_roles}
+\begin{tabular}{p{3cm} p{9cm}}
+\toprule
+\textbf{Rôle} & \textbf{Fonctionnalités principales} \\
+\midrule
+Médecin & Liste des patients, création de patient, attribution de dispositif, consultation des tests. \\
+Coach & Liste des athlètes, création d'athlète, attribution de dispositif, consultation des tests. \\
+Patient & Consultation de ses propres tests et résultats spirométriques. \\
+Athlète & Consultation de ses propres tests et indicateurs de performance respiratoire. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Formulaire de création d'utilisateur :}
+\label{sec:front_inscription}
+
+Le formulaire de création d'utilisateur est accessible uniquement aux médecins et aux coachs. Il permet de saisir le prénom, le nom et l'identifiant du dispositif. Le rôle de l'utilisateur créé est déterminé automatiquement selon le rôle du créateur : un médecin crée un patient, tandis qu'un coach crée un athlète.
+
+\subsection{Normalisation de l'identifiant du dispositif :}
+
+Pour éviter les erreurs de saisie, l'identifiant du dispositif est normalisé côté client avant l'envoi au serveur.
+
+\begin{lstlisting}[style=python, caption={Normalisation JavaScript de l'identifiant du dispositif}]
+function normalizeDeviceId(raw) {
+  const cleaned = raw.trim()
+                     .toUpperCase()
+                     .replace(/[^A-Z0-9]/g, "");
+  const match = cleaned.match(/^SPIRO(\d+)$/);
+  if (!match) return null;
+
+  const num = parseInt(match[1], 10);
+  return "SPIRO-" + String(num).padStart(3, "0");
+}
+\end{lstlisting}
+
+Ainsi, les écritures \code{spiro003}, \code{SPIRO 3} ou \code{spiro-003} sont converties en \code{SPIRO-003}. Cette normalisation améliore la cohérence entre l'interface et la base de données.
+
+\section{Visualisation des tests spirométriques :}
+\label{sec:front_graphiques}
+
+\subsection{Chargement des données :}
+
+Lorsqu'un utilisateur sélectionne un test, le frontend envoie une requête \code{GET /tests/\{id\}}. Le backend retourne les indicateurs principaux ainsi que les échantillons bruts nécessaires au tracé de la courbe.
+
+\begin{lstlisting}[style=json, caption={Structure simplifiée d'un test reçu par le frontend}]
+{
+  "id": 12,
+  "device_id": "SPIRO-001",
+  "fvc": 4.82,
+  "fev1": 3.61,
+  "pef": 5.20,
+  "ratio": 74.9,
+  "samples": [[0,0.0], [10,0.12], [20,0.45]]
+}
+\end{lstlisting}
+
+\subsection{Courbe débit-temps :}
+
+La courbe principale représente le débit volumique $Q(t)$ en \si{\liter\per\second} en fonction du temps. Elle permet d'observer l'évolution du souffle pendant l'expiration forcée.
+
+Les indicateurs affichés sont :
+\begin{itemize}
+  \item FVC : volume expiré total ;
+  \item FEV1 : volume expiré durant la première seconde ;
+  \item PEF : débit expiratoire de pointe ;
+  \item FEV1/FVC : rapport utilisé pour l'interprétation respiratoire.
+\end{itemize}
+
+\section{Gestion des dispositifs :}
+\label{sec:front_devices}
+
+La section dédiée aux dispositifs affiche les spiromètres disponibles et ceux déjà attribués. Elle permet au médecin ou au coach d'associer un dispositif à un patient ou à un athlète. Cette fonctionnalité répond directement à l'exigence selon laquelle un spiromètre doit être identifié de manière unique et assigné à un seul utilisateur.
+
+\section{Gestion des erreurs et retours utilisateur :}
+\label{sec:front_erreurs}
+
+L'interface affiche des messages d'erreur ou de confirmation afin de guider l'utilisateur. Les cas les plus fréquents sont :
+\begin{itemize}
+  \item identifiants incorrects lors de la connexion ;
+  \item token expiré ou invalide ;
+  \item dispositif inexistant ou déjà attribué ;
+  \item erreur de communication avec le serveur ;
+  \item absence de tests pour un utilisateur donné.
+\end{itemize}
+
+Cette gestion améliore l'expérience utilisateur et facilite le diagnostic lors des démonstrations.
+
+\section{Flux complet côté frontend :}
+\label{sec:front_flux}
+
+Le déroulement typique d'utilisation de l'interface est le suivant :
+
+\begin{enumerate}
+  \item L'utilisateur ouvre la page HTML dans le navigateur.
+  \item Il saisit ses identifiants.
+  \item Le frontend reçoit un token JWT depuis le backend.
+  \item Le rôle utilisateur est récupéré via \code{/auth/me}.
+  \item Le tableau de bord correspondant est affiché.
+  \item Les listes de patients, athlètes, dispositifs ou tests sont chargées selon le rôle.
+  \item Les résultats spirométriques sont affichés sous forme de valeurs et de graphiques.
+\end{enumerate}
+

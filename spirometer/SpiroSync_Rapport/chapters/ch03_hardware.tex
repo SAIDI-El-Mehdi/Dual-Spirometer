@@ -1,0 +1,702 @@
+%% ================================================================
+%%  Chapitre 3 — Architecture Matérielle
+%% ================================================================
+\chapter{Architecture matérielle :}
+\label{chap:hardware}
+
+\section{Vue d'ensemble de la chaîne d'acquisition :}
+\label{sec:hw_vue_ensemble}
+
+La Figure~\ref{fig:chaine_acq} montre le cheminement du signal depuis
+la pression différentielle mesurée dans le tube de Venturi jusqu'au
+microcontrôleur. Chaque bloc est détaillé dans les sections suivantes.
+
+\begin{figure}[H]
+	\centering
+	\resizebox{0.35\textwidth}{!}{%
+		\begin{tikzpicture}[
+				  bloc/.style={
+					      draw,
+					          rounded corners=4pt,
+						      minimum width=4.2cm,
+						          minimum height=1.2cm,
+							      align=center,
+							          font=\small,
+								      fill=blue!8
+								        },
+									  arr/.style={-Stealth, thick}
+								  ]
+
+								  \node[bloc] (v)   at (0,0)     {Tube\\Venturi};
+								  \node[bloc] (s)   at (0,-2.1)  {MPXV\\7002DP};
+								  \node[bloc] (cd)  at (0,-4.2)  {Diviseur de\\tension};
+								  \node[bloc] (f)   at (0,-6.3)  {Filtre\\LPF \SI{9,4}{\hertz}};
+								  \node[bloc] (adc) at (0,-8.4)  {ADS1115\\16 bits};
+								  \node[bloc] (mcu) at (0,-10.5) {ESP32-C3};
+
+								  \draw[arr] (v)   -- (s)   node[midway,right=4pt]{\scriptsize $\Delta P$};
+								  \draw[arr] (s)   -- (cd)  node[midway,right=4pt]{\scriptsize $V_{out}$};
+								  \draw[arr] (cd)  -- (f)   node[midway,right=4pt]{\scriptsize $V_{cond}$};
+								  \draw[arr] (f)   -- (adc) node[midway,right=4pt]{\scriptsize $V_{filt}$};
+								  \draw[arr] (adc) -- (mcu) node[midway,right=4pt]{\scriptsize \IIC};
+
+		\end{tikzpicture}%
+		}
+		\caption{Chaîne d'acquisition du signal spirométrique}
+		\label{fig:chaine_acq}
+\end{figure}
+
+
+\pagebreak
+%% -----------------------------------------------------------------
+
+% Packages nécessaires dans le préambule :
+% \usepackage{graphicx}
+% \usepackage{subcaption}
+% \usepackage{float}
+
+\begin{figure}[H]
+	    \centering
+
+	        \begin{subfigure}[b]{0.48\textwidth}
+			        \centering
+				        \includegraphics[width=\linewidth]{images/complet_a.jpg}
+					        \caption{Spiromètre sans bouchon de protection}
+						        \label{fig:spirometer_without_cap}
+							    \end{subfigure}
+							        \hfill
+								    \begin{subfigure}[b]{0.48\textwidth}
+									            \centering
+										            \includegraphics[width=\linewidth]{images/complet_s.jpg}
+											            \caption{Spiromètre avec bouchon de protection}
+												            \label{fig:spirometer_with_cap}
+													        \end{subfigure}
+
+														    \caption{Vue extérieure du spiromètre SpiroSync avec et sans bouchon de protection}
+														        \label{fig:spirometer_external_views}
+\end{figure}
+
+
+\begin{figure}[H]
+	    \centering
+	        \includegraphics[width=0.82\textwidth]{images/complet_v.jpg}
+		    \caption{Vue interne du spiromètre SpiroSync montrant l’intégration des composants électroniques}
+		        \label{fig:spirometer_internal_view}
+\end{figure}
+
+
+
+
+%% -----------------------------------------------------------------
+\section{Tube de Venturi :}
+\label{sec:venturi}
+
+\subsection{Principe physique :}
+
+L'effet Venturi repose sur l'équation de Bernoulli appliquée à un
+fluide incompressible en régime permanent le long d'une ligne de
+courant :
+
+\begin{equation}
+  P_1 + \tfrac{1}{2}\,\rho\,v_1^2 = P_2 + \tfrac{1}{2}\,\rho\,v_2^2
+  \label{eq:bernoulli}
+\end{equation}
+
+où $P_1$, $v_1$ sont la pression statique et la vitesse en section
+d'entrée (\diameter $D_1$), et $P_2$, $v_2$ les mêmes grandeurs à la
+gorge (\diameter $D_2$). La continuité donne $v_2 = v_1 (A_1/A_2) =
+v_1/\beta^2$, avec $\beta = D_2/D_1$.
+
+\pagebreak
+
+En combinant les deux relations, la pression différentielle s'exprime :
+
+\begin{equation}
+  \Delta P = P_1 - P_2 = \frac{\rho\,v_2^2}{2}\!\left(1 - \beta^4\right)
+  \label{eq:deltaP}
+\end{equation}
+
+Le débit volumique est alors :
+
+\begin{equation}
+  \boxed{Q = C_d \cdot A_2 \cdot \sqrt{\frac{2\,\Delta P}{\rho\,(1-\beta^4)}}}
+  \label{eq:debit}
+\end{equation}
+
+$C_d$ est le coefficient de décharge (compris entre 0,95 et 0,99 pour
+un tube bien conçu), qui corrige les pertes réelles par rapport au cas
+idéal.
+
+\subsection{Dimensions et paramètres géométriques :}
+
+Le Tableau~\ref{tab:venturi_params} regroupe les dimensions retenues
+après itération sur les gammes de débit spirométrique (0 à
+\SI{12}{\liter\per\second} en pointe).
+
+\begin{table}[H]
+\centering
+\caption{Paramètres géométriques du tube de Venturi SpiroSync}
+\label{tab:venturi_params}
+\begin{tabular}{llll}
+\toprule
+\textbf{Paramètre} & \textbf{Symbole} & \textbf{Valeur} & \textbf{Unité} \\
+\midrule
+Diamètre d'entrée    & $D_1$ & 25   & \si{\milli\meter} \\
+Diamètre gorge       & $D_2$ & 13   & \si{\milli\meter} \\
+Rapport de diamètres & $\beta$ & 0,52 & — \\
+Rapport d'aires      & $\beta^2$ & 0,270 & — \\
+Rapport de vitesses  & $v_2/v_1$ & 3,70 & — \\
+Coeff.\ de décharge  & $C_d$ & 0,98 & — \\
+Angle de convergence & $\alpha_c$ & $\approx 25$ & ° \\
+Angle de divergence  & $\alpha_d$ & $< 7$ & ° \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Le choix $\beta = 0{,}52$ résulte d'un compromis entre sensibilité
+($\Delta P$ plus grand pour $\beta$ petit) et perte de charge en aval
+(qui croît à mesure que $\beta$ diminue). L'angle de convergence de
+$25°$ respecte les recommandations de l'ISO~5167-4 pour limiter le
+décollement de couche limite. L'angle de divergence, inférieur à $7°$,
+prévient un décollement dans la section de restitution qui provoquerait
+une perte de charge excessive et invaliderait l'équation~\eqref{eq:debit}.
+
+À débit de pointe $Q_{max} = \SI{12}{\liter\per\second}$ :
+\begin{align}
+  v_{2,max} &= \frac{Q_{max}}{A_2} = \frac{12 \times 10^{-3}}
+               {\pi (6{,}5 \times 10^{-3})^2} \approx \SI{90,5}{\meter\per\second}
+               \quad\text{(transitoire très court)} \label{eq:v2max} \\
+  \Delta P_{max} &= \frac{\rho\,v_{2,max}^2}{2}(1-\beta^4) \approx
+                    \SI{4{,}7}{\kilo\pascal} \label{eq:dpmax}
+\end{align}
+
+Cette valeur dépasse légèrement la plage du MPXV7002DP ($\pm
+\SI{2}{\kilo\pascal}$). En pratique, les débits de pointe extrêmes
+(PEF $>$ \SI{8}{\liter\per\second}) sont écrêtés numériquement, ce qui
+reste acceptable pour le diagnostic.
+
+\vspace{1cm}
+
+\begin{figure}[H]
+	    \centering
+	        \includegraphics[width=0.70\textwidth]{images/tube de venturie.png}
+		    \caption{Modélisation 3D du tube de Venturi utilisé dans le système SpiroSync}
+		        \label{fig:tube_venturi_3d}
+\end{figure}
+
+\pagebreak
+\subsection{Résultats de la simulation CFD du tube de Venturi}
+
+Afin de valider le comportement aérodynamique du tube de Venturi conçu pour le spiromètre, une simulation CFD a été réalisée sous ANSYS Fluent. Les résultats obtenus permettent d’observer la distribution de la pression et de la vitesse de l’écoulement à l’intérieur du tube.
+
+\begin{figure}[H]
+	    \centering
+	        \includegraphics[width=0.95\textwidth]{images/Ansys_pression.jpg}
+		    \caption{Distribution de la pression dans le tube de Venturi.}
+		        \label{fig:pression_venturi}
+\end{figure}
+
+La figure~\ref{fig:pression_venturi} présente la distribution de pression le long du tube de Venturi. On observe une variation progressive de la pression entre l’entrée, la zone convergente, le col et la sortie. La pression diminue au niveau du rétrécissement du tube, ce qui est cohérent avec le principe de Venturi : lorsque la section diminue, la vitesse de l’écoulement augmente et la pression statique baisse. Cette différence de pression constitue la base de la mesure du débit respiratoire dans le système.
+\pagebreak
+\begin{figure}[H]
+	    \centering
+	        \includegraphics[width=0.95\textwidth]{images/Ansys_vitesse.jpg}
+		    \caption{Distribution de la vitesse dans le tube de Venturi.}
+		        \label{fig:vitesse_venturi}
+\end{figure}
+
+La figure~\ref{fig:vitesse_venturi} illustre la distribution de la vitesse de l’air dans le tube. Les zones rouges correspondent aux vitesses les plus élevées, tandis que les zones bleues indiquent des vitesses plus faibles. L’accélération de l’écoulement au niveau du col du Venturi confirme le bon fonctionnement géométrique du dispositif. Cette augmentation de vitesse dans la zone rétrécie permet de générer une différence de pression exploitable par les capteurs pour estimer le débit d’air expiré.
+
+Ces deux résultats confirment que la géométrie du tube de Venturi permet bien de créer une relation exploitable entre la vitesse de l’air et la variation de pression. Ainsi, le tube peut être utilisé comme élément principal de mesure dans le spiromètre connecté SpiroSync.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\pagebreak
+
+
+\begin{figure}[H]
+    \centering
+
+    \begin{subfigure}[b]{0.95\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/pcb1.jpg}
+        \caption{Schéma électronique de la carte logique}
+        \label{fig:schema_carte_logique}
+    \end{subfigure}
+
+    \vspace{0.4cm}
+
+    \begin{subfigure}[b]{0.95\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/routing1.jpg}
+        \caption{Routage PCB de la carte logique}
+        \label{fig:routage_carte_logique}
+    \end{subfigure}
+
+    \caption{Conception électronique de la carte logique du système SpiroSync}
+    \label{fig:carte_logique_spirosync}
+\end{figure}
+
+
+\begin{figure}[H]
+    \centering
+
+    \begin{subfigure}[b]{0.95\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/pcb2.jpg}
+        \caption{Schéma électronique de la carte d’alimentation}
+        \label{fig:schema_carte_alimentation}
+    \end{subfigure}
+
+    \vspace{0.4cm}
+
+    \begin{subfigure}[b]{0.95\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/routing2.jpg}
+        \caption{Routage PCB de la carte d’alimentation}
+        \label{fig:routage_carte_alimentation}
+    \end{subfigure}
+
+    \caption{Conception électronique de la carte d’alimentation du système SpiroSync}
+    \label{fig:carte_alimentation_spirosync}
+\end{figure}
+
+
+%% -----------------------------------------------------------------
+\section{Capteur de pression différentielle MPXV7002DP :}
+\label{sec:capteur}
+
+\subsection{Caractéristiques :}
+
+Le MPXV7002DP (NXP Semiconductors) est un capteur piézorésistif
+différentiel compensé en température. Ses caractéristiques essentielles
+sont résumées dans le Tableau~\ref{tab:mpxv}.
+
+\begin{table}[H]
+\centering
+\caption{Caractéristiques du MPXV7002DP}
+\label{tab:mpxv}
+\begin{tabular}{lll}
+\toprule
+\textbf{Paramètre} & \textbf{Valeur} & \textbf{Remarque} \\
+\midrule
+Plage de mesure         & $\pm\SI{2}{\kilo\pascal}$ & Pression différentielle \\
+Tension d'alimentation  & \SI{5,1}{\volt}           & Régulée par MT3608 \\
+Sortie pleine échelle   & 0,5 à \SI{4,5}{\volt}     & Ratiométrique \\
+Sensibilité             & \SI{1}{\milli\volt\per\pascal} & 1\,mV/Pa \\
+Offset à $\Delta P=0$   & \SI{2,5}{\volt}           & $= V_{DD}/2$ \\
+Temps de réponse        & \SI{1}{\milli\second}     & Typique \\
+Plage température       & $-40$ à $+125$\,°C        & Compensée \\
+Boîtier                 & SOP-8 (dual port)         & Ports P1, P2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La relation entrée-sortie est :
+
+\begin{equation}
+  V_{out} = 2{,}5 + \Delta P \times 10^{-3}
+  \quad [\si{\volt}], \quad \Delta P \text{ en }\si{\pascal}
+  \label{eq:mpxv_transfer}
+\end{equation}
+
+À pression nulle, $V_{out} = \SI{2,5}{\volt}$. Pour $\Delta P =
++\SI{2}{\kilo\pascal}$, $V_{out} = \SI{4,5}{\volt}$.
+
+\subsection{Alimentation 5,1 V :}
+
+Le MPXV7002DP nécessite une alimentation stabilisée à $5{,}0 \pm
+0{,}1\,\si{\volt}$. La génération de cette tension est assurée par le
+convertisseur élévateur MT3608 (cf.\ Section~\ref{sec:alimentation}).
+
+%% -----------------------------------------------------------------
+\section{Conditionnement du signal :}
+\label{sec:conditionnement}
+
+L'ADS1115 en mode de mesure unipolaire accepte une tension d'entrée
+maximale de \SI{3,3}{\volt} (alimenté en \SI{3,3}{\volt}). Or la sortie
+du MPXV7002DP peut atteindre \SI{4,5}{\volt}. Un pont diviseur résistif
+abaisse le signal à un niveau compatible.
+
+\pagebreak
+
+\subsection{Pont diviseur résistif :}
+\label{subsec:diviseur}
+
+Avec $R_1 = \SI{5,6}{\kilo\ohm}$ et $R_2 = \SI{10}{\kilo\ohm}$, le
+rapport de division est :
+
+\begin{equation}
+  A_v = \frac{R_2}{R_1 + R_2} = \frac{10}{5{,}6 + 10} = 0{,}641
+  \label{eq:diviseur}
+\end{equation}
+
+La tension maximale en sortie du diviseur vaut :
+
+\begin{equation}
+  V_{cond,max} = V_{out,max} \times A_v = 4{,}5 \times 0{,}641
+               = \SI{2{,}885}{\volt} < \SI{3{,}3}{\volt} \quad\checkmark
+  \label{eq:vcond_max}
+\end{equation}
+
+La tension à pression nulle devient :
+
+\begin{equation}
+  V_{cond,0} = 2{,}5 \times 0{,}641 = \SI{1{,}603}{\volt}
+  \label{eq:vcond_zero}
+\end{equation}
+
+\subsection{Filtre passe-bas anti-repliement :}
+\label{subsec:lpf}
+
+La résistance équivalente vue par le condensateur $C_1$ est la
+parallèle de $R_1$ et $R_2$ :
+
+\begin{equation}
+  R_{eq} = R_1 \| R_2 = \frac{R_1 R_2}{R_1 + R_2}
+         = \frac{5{,}6 \times 10}{5{,}6 + 10} = \SI{3{,}59}{\kilo\ohm}
+  \label{eq:req}
+\end{equation}
+
+Avec $C_1 = \SI{4,7}{\micro\farad}$, la fréquence de coupure du filtre
+RC est :
+
+\begin{equation}
+  f_c = \frac{1}{2\pi R_{eq} C_1} = \frac{1}{2\pi \times 3590 \times 4{,}7\times10^{-6}}
+      \approx \SI{9{,}44}{\hertz}
+  \label{eq:fc}
+\end{equation}
+
+Cette fréquence de coupure est largement supérieure aux composantes
+utiles du signal spirométrique (< \SI{5}{\hertz}) tout en atténuant
+efficacement les perturbations hautes fréquences (bruit du moteur de
+ventilateur, interférences 50\,Hz). Elle respecte le critère de Shannon
+pour la fréquence d'échantillonnage retenue de \SI{100}{\hertz}.
+
+Le Tableau~\ref{tab:cond_recap} résume les composants du
+conditionnement.
+
+\begin{table}[H]
+\centering
+\caption{Composants de l'étage de conditionnement}
+\label{tab:cond_recap}
+\begin{tabular}{llll}
+\toprule
+\textbf{Réf.} & \textbf{Valeur} & \textbf{Rôle} & \textbf{Empreinte} \\
+\midrule
+$R_1$ & \SI{5,6}{\kilo\ohm} & Pont diviseur (haut) & 0402 \\
+$R_2$ & \SI{10}{\kilo\ohm}  & Pont diviseur (bas)  & 0402 \\
+$C_1$ & \SI{4,7}{\micro\farad} / \SI{10}{\volt} & LPF anti-repliement & 0805 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%% -----------------------------------------------------------------
+\section{Convertisseur analogique-numérique ADS1115 :}
+\label{sec:ads1115}
+
+\subsection{Présentation :}
+
+L'ADS1115 (Texas Instruments) est un ADC sigma-delta 16 bits à quatre
+entrées multiplexées, communiquant en \IIC. Son amplificateur de gain
+programmable (PGA) permet de sélectionner la plage d'entrée parmi
+$\{\pm6{,}144\,;\,\pm4{,}096\,;\,\pm2{,}048\,;\,\pm1{,}024\,;\,\pm0{,}512\,;\,\pm0{,}256\}\,\si{\volt}$.
+
+Pour notre application, le PGA est réglé sur $\pm\SI{2{,}048}{\volt}$
+(FS $= \SI{4{,}096}{\volt}$), ce qui donne une résolution de :
+
+\begin{equation}
+  V_{LSB} = \frac{4{,}096}{2^{15}} = \frac{4{,}096}{32768}
+          \approx \SI{125}{\micro\volt}
+  \label{eq:vlsb}
+\end{equation}
+
+La résolution en pression correspondante est alors :
+
+\begin{equation}
+  \Delta P_{min} = \frac{V_{LSB}}{A_v \times S_{capteur}}
+  = \frac{125\,\mu\text{V}}{0{,}641 \times 1\,\text{mV/Pa}}
+  \approx \SI{0{,}2}{\pascal}
+  \label{eq:dp_res}
+\end{equation}
+
+(avec $S_{capteur} = \SI{1}{\milli\volt\per\pascal}$,
+cf.\ Éq.~\eqref{eq:mpxv_transfer}).
+
+\subsection{Configuration \IIC :}
+
+L'ADS1115 est adressé à \code{0x48} (broches ADDR à la masse).
+La connexion avec l'ESP32-C3 est la suivante :
+
+\begin{table}[H]
+\centering
+\caption{Connexion ADS1115 — ESP32-C3}
+\label{tab:i2c_conn}
+\begin{tabular}{lll}
+\toprule
+\textbf{Broche ADS1115} & \textbf{Broche ESP32-C3} & \textbf{Fonction} \\
+\midrule
+SDA  & IO8  & Données \IIC \\
+SCL  & IO9  & Horloge \IIC \\
+VDD  & 3V3  & Alimentation \\
+GND  & GND  & Masse \\
+ADDR & GND  & Adresse \code{0x48} \\
+ALERT & — & Non connectée \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La fréquence \IIC retenue est de \SI{400}{\kilo\hertz} (mode Fast).
+La vitesse d'échantillonnage configurée est \SI{128}{SPS} (samples per
+second), bien au-dessus des \SI{100}{\hertz} ciblés.
+
+
+\pagebreak
+%% -----------------------------------------------------------------
+\section{Microcontrôleur ESP32-C3 :}
+\label{sec:esp32}
+
+\subsection{Présentation du module :}
+
+Le module ESP32-C3-MINI-1-N4 (Espressif) est un SoC intégrant :
+\begin{itemize}
+  \item C\oe ur RISC-V RV32IMC à \SI{160}{\mega\hertz} ;
+  \item \SI{4}{\mega\byte} de mémoire flash SPI ;
+  \item \SI{400}{\kilo\byte} de SRAM ;
+  \item WiFi IEEE~802.11b/g/n (2,4\,GHz) et Bluetooth 5.0 (BLE) ;
+  \item Interfaces : \IIC, SPI, UART, PWM, ADC 12 bits (interne).
+\end{itemize}
+
+L'ADC interne n'est pas utilisé pour la mesure de pression (non
+linéarités importantes). Il est réservé à la surveillance de tension
+de batterie.
+
+\subsection{Attribution des GPIO :}
+
+Le Tableau~\ref{tab:gpio} liste l'affectation des broches de
+l'ESP32-C3.
+
+\begin{table}[H]
+\centering
+\caption{Attribution des GPIO de l'ESP32-C3}
+\label{tab:gpio}
+\begin{tabular}{lll}
+\toprule
+\textbf{GPIO} & \textbf{Périphérique} & \textbf{Rôle} \\
+\midrule
+IO8  & ADS1115 (SDA) & Bus \IIC — données \\
+IO9  & ADS1115 (SCL) & Bus \IIC — horloge \\
+IO0  & Carte SD (MISO) & Bus SPI \\
+IO1  & Carte SD (MOSI) & Bus SPI \\
+IO2  & Carte SD (SCK)  & Bus SPI \\
+IO3  & Carte SD (CS)   & Chip Select SD \\
+IO25 & Bouton START/STOP    & Entrée, pull-up interne \\
+IO27 & LED jaune       & Sortie, $R_{LED} = \SI{150}{\ohm}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{-1cm}
+\subsection{Logique applicative embarquée :}
+
+Le firmware (à développer en phase intégration) devra implémenter :
+\begin{enumerate}
+  \item \textbf{Initialisation} : configuration \IIC, SPI, montée WiFi,
+        connexion au serveur.
+  \item \textbf{Attente START} : LED éteinte ; à l'appui de IO25, début
+        de l'acquisition.
+  \item \textbf{Acquisition} : lecture ADS1115 à \SI{100}{\hertz},
+        et stockage des echantillons de difference de pression sur la carte SD .
+  \item \textbf{STOP ou timeout} : à l'appui de IO25, puis calculer les debits correspondants (Éq.~\eqref{eq:debit}),puis calculer les parametres FVC/FEV1/PEF , et enfin les\\ sauvegarder en format CSV sur SD.
+  \item \textbf{Transmission} : envoi CSV vers \code{POST /tests/} du
+        serveur FastAPI.
+\end{enumerate}
+
+%% -----------------------------------------------------------------
+\section{Gestion de l'alimentation :}
+\label{sec:alimentation}
+
+La Figure~\ref{fig:power_chain} illustre la chaîne d'alimentation
+complète.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  b/.style={draw, rounded corners=3pt, minimum width=2.2cm,
+            minimum height=0.85cm, align=center, font=\footnotesize, fill=yellow!10},
+  a/.style={-Stealth, thick}
+]
+\node[b]               (usb)  at (0,0)    {USB-C\\\SI{5}{\volt}};
+\node[b, fill=red!10]  (tp)   at (3.5,0)    {TP4056\\CC/CV};
+\node[b, fill=orange!10](bms) at (7,0)    {DW01-A\\+FS8205A};
+\node[b, fill=green!10] (bat) at (12,0)    {Li-Po\\\SI{3,7}{\volt}};
+\node[b, fill=blue!10]  (boost)at (9,-2)  {MT3608\\boost};
+\node[b, fill=purple!10](ldo)  at (5,-2)  {XC6220\\LDO};
+\node[b, fill=teal!10]  (sys)  at (1.5,-2){ESP32-C3\\ADS1115};
+\node[b, fill=cyan!10]  (mpxv) at (13,-2) {MPXV7002DP\\\SI{5,1}{\volt}};
+
+\draw[a] (usb)  -- (tp)   node[midway,above]{\scriptsize charge};
+\draw[a] (tp)   -- (bms);
+\draw[a] (bms)  -- (bat)  node[midway,above]{\scriptsize protégée};
+\draw[a] (bat)  -- (boost)node[midway,right]{\scriptsize \SI{3,7}{\volt}};
+\draw[a] (boost)-- (mpxv) node[midway,above]{\scriptsize \SI{5,1}{\volt}};
+\draw[a] (bat)  -- (ldo)  node[midway,above,sloped]{\scriptsize \SI{3,7}{\volt}};
+\draw[a] (ldo)  -- (sys)  node[midway,above]{\scriptsize \SI{3,3}{\volt}};
+\end{tikzpicture}
+\caption{Chaîne d'alimentation du SpiroSync}
+\label{fig:power_chain}
+\end{figure}
+
+\subsection{Chargeur TP4056 :}
+
+Le TP4056 assure la charge de la cellule Li-Po en mode CC/CV :
+\begin{itemize}
+  \item Phase courant constant (CC) : $I_{chg} = \SI{1000}{\milli\ampere}$,
+        déterminé par $R_3 = \SI{1,2}{\kilo\ohm}$ selon
+        $I_{chg}[\si{\milli\ampere}] = 1200 / R_3[\si{\kilo\ohm}]$.
+  \item Phase tension constante (CV) : $V_{bat} = \SI{4,2}{\volt}$.
+  \item Protection thermique intégrée (coupure à $85°\text{C}$).
+\end{itemize}
+
+\subsection{Protection batterie DW01-A + FS8205A :}
+
+Le couple DW01-A (circuit de contrôle) + FS8205A (double MOSFET N)
+assure les protections suivantes :
+\begin{itemize}
+  \item Surtension ($> \SI{4,25}{\volt}$) ;
+  \item Sous-tension ($< \SI{2,4}{\volt}$) ;
+  \item Surintensité en décharge ($> \SI{3}{\ampere}$).
+\end{itemize}
+
+\subsection{Convertisseur élévateur MT3608 :}
+
+Le MT3608 est un convertisseur Boost à \SI{1,2}{\mega\hertz} intégrant
+la boucle de contrôle. La tension de sortie est fixée par le pont
+résistif $R_4 / R_5$ selon :
+
+\begin{equation}
+  V_{out} = V_{ref}\!\left(1 + \frac{R_4}{R_5}\right)
+           = 0{,}6 \times \!\left(1 + \frac{75\,000}{10\,000}\right)
+           = \SI{5{,}1}{\volt}
+  \label{eq:mt3608}
+\end{equation}
+
+(avec $V_{ref} = \SI{0,6}{\volt}$ typique du MT3608).
+L'inductance $L_1 = \SI{4,7}{\micro\henry}$ est sélectionnée pour
+minimiser l'ondulation de courant. Le courant de sortie maximal est
+limité à \SI{2}{\ampere} — suffisant pour alimenter le MPXV7002DP
+($I_{typ} < \SI{10}{\milli\ampere}$).
+
+\subsection{Régulateur LDO XC6220 :}
+
+Le XC6220 est un LDO haute performance (PSRR $> \SI{60}{\decibel}$ à
+\SI{1}{\kilo\hertz}) fournissant \SI{3,3}{\volt} à partir de la batterie
+Li-Po ($3{,}2$ à $\SI{4,2}{\volt}$). Il alimente l'ESP32-C3 et
+l'ADS1115.
+
+\begin{table}[H]
+\centering
+\caption{Bilan de consommation estimée}
+\label{tab:conso}
+\begin{tabular}{lll}
+\toprule
+\textbf{Composant} & \textbf{Courant typique} & \textbf{Tension} \\
+\midrule
+ESP32-C3 (WiFi actif)   & \SI{160}{\milli\ampere} & \SI{3,3}{\volt} \\
+ADS1115                 & \SI{0,15}{\milli\ampere} & \SI{3,3}{\volt} \\
+MPXV7002DP              & \SI{7}{\milli\ampere}   & \SI{5,1}{\volt} \\
+LED jaune               & \SI{10}{\milli\ampere}  & \SI{3,3}{\volt} \\
+Carte SD                & \SI{50}{\milli\ampere}  & \SI{3,3}{\volt} \\
+\midrule
+\textbf{Total estimé} & $\approx \SI{230}{\milli\ampere}$ & — \\
+Autonomie (2000 mAh) & $\approx \SI{8,7}{\hour}$ & — \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Interface utilisateur locale :}
+\label{sec:interface_locale}
+
+Deux boutons et une LED constituent l'interface physique minimale du
+spiromètre :
+
+\begin{itemize}
+	\item \textbf{Bouton START (IO25)} : déclenche l'acquisition,et la transmission interne (vers carte SD) . Pull-up
+        interne activé ; appui = niveau bas.
+  \item \textbf{Bouton STOP (IO25)} : arrête l'acquisition et
+	  déclenche l'enregistrement/transmission externe (vers le serveur) . Pull-up
+        interne activé ; appui = niveau bas.
+  \item \textbf{LED jaune (IO27)} : état du système. Éteinte = veille ;
+        clignotante = acquisition en cours ; allumée fixe = transmission
+        en cours. La résistance de limitation $R_{LED} = \SI{150}{\ohm}$
+        donne un courant de \SI{10,7}{\milli\ampere} pour $V_{fwd} =
+        \SI{1,8}{\volt}$ (LED jaune standard).
+\end{itemize}
+
+\section{Stockage local sur carte SD :}
+\label{sec:sd}
+
+La carte SD est interfacée en SPI à \SI{4}{\mega\hertz}. Chaque test
+génère un fichier CSV horodaté au format :
+
+\begin{lstlisting}[style=json, caption={Format CSV de stockage SD}]
+DEVICE_ID, Q1, Q2, Q3, ...
+SPIRO-001, 0.00, 0.12, 0.45, ...
+\end{lstlisting}
+
+L'identifiant de dispositif figure en première colonne, suivi des débits en \si{\liter\per\second}.
+
+\section{Bilan des composants matériels :}
+\label{sec:bom}
+
+\begin{table}[H]
+\centering
+\caption{Liste partielle des composants (BOM)}
+\label{tab:bom}
+\begin{tabular}{llll}
+\toprule
+\textbf{Référence} & \textbf{Composant} & \textbf{Qté} & \textbf{Rôle} \\
+\midrule
+U1  & ESP32-C3-MINI-1-N4  & 1 & MCU principal \\
+U2  & ADS1115IDGSR        & 1 & ADC 16 bits \IIC \\
+U3  & MPXV7002DP          & 1 & Capteur $\Delta P$ \\
+U4  & TP4056              & 1 & Chargeur Li-Po \\
+U5  & DW01-A              & 1 & Contrôle BMS \\
+U6  & FS8205A             & 1 & MOSFET double BMS \\
+U7  & MT3608              & 1 & Boost DC-DC 5V1 \\
+U8  & XC6220B331MR-G      & 1 & LDO 3V3 \\
+R1  & 5,6 k$\Omega$ / 0402& 1 & Pont diviseur (haut) \\
+R2  & 10 k$\Omega$ / 0402 & 1 & Pont diviseur (bas) \\
+R3  & 1,2 k$\Omega$ / 0402& 1 & Prog.\ courant TP4056 \\
+R4  & 75 k$\Omega$ / 0402 & 1 & Prog.\ tension MT3608 \\
+R5  & 10 k$\Omega$ / 0402 & 1 & Prog.\ tension MT3608 \\
+$R_{LED}$ & 150 $\Omega$ / 0402 & 1 & Limitation LED \\
+C1  & 4,7 µF / 10V / 0805 & 1 & Filtre LPF \\
+L1  & 4,7 µH              & 1 & Inductance MT3608 \\
+SW1 & Bouton tactile       & 1 & START/STOP \\
+D1  & LED jaune / 0603     & 1 & Indicateur état \\
+J1  & USB-C femelle        & 1 & Charge + données \\
+—   & Carte SD (standard) & 1 & Stockage CSV \\
+—   & Li-Po 3,7V / 2000mAh& 1 & Batterie \\
+\bottomrule
+\end{tabular}
+\end{table}

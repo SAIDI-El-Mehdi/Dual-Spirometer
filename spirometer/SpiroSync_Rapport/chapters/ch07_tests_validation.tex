@@ -1,0 +1,127 @@
+%% ================================================================
+%%  Chapitre 7 — Tests et Validation
+%% ================================================================
+\chapter{Tests et validation :}
+\label{chap:tests}
+
+\section{Stratégie de validation :}
+\label{sec:test_strategie}
+
+La validation du projet SpiroSync est décomposée en trois niveaux :
+\begin{enumerate}
+  \item \textbf{Tests unitaires backend} : validation de chaque endpoint
+        de l'API indépendamment.
+  \item \textbf{Tests d'intégration} : scénarios end-to-end impliquant
+        plusieurs rôles et actions enchaînées.
+  \item \textbf{Validation de la simulation} : comparaison des résultats
+        MATLAB/Simulink avec les calculs analytiques.
+\end{enumerate}
+
+\section{Tests unitaires — API FastAPI :}
+\label{sec:test_api}
+
+\subsection{Authentification :}
+
+\begin{table}[H]
+\centering
+\caption{Cas de test — Authentification}
+\label{tab:test_auth}
+\begin{tabular}{p{4cm} p{4cm} p{3.5cm} p{2cm}}
+\toprule
+\textbf{Cas} & \textbf{Entrée} & \textbf{Attendu} & \textbf{Résultat} \\
+\midrule
+Connexion correcte         & Karim Benali / 1234      & JWT + rôle doctor & \textcolor{green!70!black}{✓ OK} \\
+Connexion casse différente & karim benali / 1234      & JWT valide (ilike) & \textcolor{green!70!black}{✓ OK} \\
+Mot de passe incorrect     & Karim Benali / wrong     & 401               & \textcolor{green!70!black}{✓ OK} \\
+Utilisateur inconnu        & ???  / 1234              & 401               & \textcolor{green!70!black}{✓ OK} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Gestion des rôles :}
+
+\begin{table}[H]
+\centering
+\caption{Cas de test — Contraintes de rôle}
+\label{tab:test_roles}
+\begin{tabular}{p{5cm} p{3cm} p{3cm} p{2.5cm}}
+\toprule
+\textbf{Action} & \textbf{Acteur} & \textbf{Attendu} & \textbf{Résultat} \\
+\midrule
+Créer un athlète (token médecin)   & Médecin Benali & 400 Bad Request & \textcolor{green!70!black}{✓ OK} \\
+Créer un patient (token médecin)   & Médecin Benali & 201 Created     & \textcolor{green!70!black}{✓ OK} \\
+Créer un athlète (token coach)     & Coach Hamza    & 201 Created     & \textcolor{green!70!black}{✓ OK} \\
+Créer un médecin (token coach)     & Coach Hamza    & 403 Forbidden   & \textcolor{green!70!black}{✓ OK} \\
+Lire tests d'un autre patient      & Patient Meziane& 403 Forbidden   & \textcolor{green!70!black}{✓ OK} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Normalisation des identifiants de dispositif :}
+
+\begin{table}[H]
+\centering
+\caption{Cas de test — Normalisation device ID (frontend)}
+\label{tab:test_norm}
+\begin{tabular}{llll}
+\toprule
+\textbf{Entrée brute} & \textbf{Sortie normalisée} & \textbf{Valide ?} \\
+\midrule
+\code{spiro003}    & \code{SPIRO-003}  & \textcolor{green!70!black}{✓} \\
+\code{SPIRO 3}     & \code{SPIRO-003}  & \textcolor{green!70!black}{✓} \\
+\code{spiro-12}    & \code{SPIRO-012}  & \textcolor{green!70!black}{✓} \\
+\code{SPIRO-001}   & \code{SPIRO-001}  & \textcolor{green!70!black}{✓} \\
+\code{xyz}         & \code{null}       & \textcolor{red}{✗ rejeté} \\
+\code{spiro}       & \code{null}       & \textcolor{red}{✗ rejeté} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Tests d'intégration — Scénarios complets :}
+\label{sec:test_integration}
+
+\subsection{Scénario médecin-patient :}
+
+\begin{enumerate}
+  \item Connexion du médecin Benali → JWT rôle \emph{doctor} reçu.
+  \item Création du patient «Ahmed Alami» avec dispositif SPIRO-006.
+  \item Le compte Ahmed Alami est connecté (mot de passe
+        \code{Alami\_Ahmed}) → JWT rôle \emph{patient} reçu.
+  \item Envoi d'un test spirométrique simulé (FVC=4.2, FEV1=3.1) depuis
+        le compte patient.
+  \item Reconnexion du médecin → le test d'Ahmed Alami apparaît dans
+        sa liste. ✓
+  \item Tentative d'accès de Benali aux tests du patient Sara Kaci (qui
+        appartient au coach Hamza) → 403. ✓
+\end{enumerate}
+
+\subsection{Scénario coach-athlète :}
+
+Analogue au scénario médecin-patient, avec les rôles \emph{coach} et
+\emph{athlete}. Résultat identique — toutes les contraintes de cloisonnement
+sont vérifiées.
+
+
+\section{Difficultés rencontrées :}
+\label{sec:test_diff}
+
+Trois difficultés principales ont été rencontrées et résolues :
+
+\begin{description}
+  \item[Incompatibilité Pydantic v2 / SQLAlchemy 1.4]
+    L'installation par défaut de Python 3.14 installe Pydantic v2, qui
+    est incompatible avec les schémas SQLAlchemy 1.4. La solution est
+    de contraindre Python 3.11 et de spécifier
+    \code{pydantic==1.10.*} dans \code{requirements.txt}.
+
+  \item[Bruit Simulink → NaN dans $Q(t)$]
+    Décrit en Section~\ref{sec:sim_problemes} : le bloc bruit générait
+    des $\Delta P < 0$, invalidant le calcul de la racine carrée. Résolu
+    par suppression du bloc bruit et clamp à zéro.
+
+  \item[Bloc Clock Simulink non câblé]
+    Sans connexion explicite du bloc \emph{Clock}, Simulink ne faisait
+    qu'un seul pas de simulation. L'ajout de la connexion dans
+    \code{build\_spiroflow\_simulink.m} a corrigé ce comportement.
+\end{description}
+

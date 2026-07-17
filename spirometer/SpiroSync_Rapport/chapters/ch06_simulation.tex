@@ -1,0 +1,206 @@
+%% ================================================================
+%%  Chapitre 6 — Simulation MATLAB/Simulink
+%% ================================================================
+\chapter{Simulation MATLAB/Simulink de la chaîne d'acquisition :}
+\label{chap:simulation}
+
+\section{Objectif et périmètre :}
+\label{sec:sim_objectif}
+
+Avant tout prototypage matériel, la chaîne complète du signal a été
+modélisée sous MATLAB/Simulink. L'objectif est double : d'une part,
+valider que les blocs de traitement (filtre, ADS1115, inversion de
+Bernoulli) n'introduisent pas de distorsion significative sur une
+courbe spirométrique typique ; d'autre part, dimensionner le filtre
+anti-repliement et vérifier que la résolution 16 bits est effectivement
+suffisante.
+
+\section{Structure du pipeline de simulation :}
+\label{sec:sim_pipeline}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  b/.style={draw, rounded corners=3pt, minimum width=2.6cm,
+            minimum height=0.9cm, align=center, font=\footnotesize,
+            fill=blue!6},
+  arr/.style={-Stealth, thick}
+]
+\node[b]              (dp)  at (0,0)    {$\Delta P(t)$\\modèle};
+\node[b, fill=red!8]  (mpx) at (3.2,0) {Fcn transfert\\MPXV7002DP};
+\node[b, fill=orange!8](vd) at (6.4,0) {Diviseur\\tension $A_v$};
+\node[b, fill=yellow!8](lp) at (9.6,0) {LPF RC\\bilinéaire};
+\node[b, fill=green!8] (adc)at (12.8,0){ADS1115\\16 bits};
+\node[b, fill=teal!8]  (ber)at (8,-2) {Inversion\\Bernoulli};
+\node[b, fill=purple!8](qt) at (4,-2) {$Q(t)$\\\si{\liter\per\second}};
+
+\draw[arr] (dp)  -- (mpx)  node[midway,above]{\scriptsize Pa};
+\draw[arr] (mpx) -- (vd)   node[midway,above]{\scriptsize V};
+\draw[arr] (vd)  -- (lp)   node[midway,above]{\scriptsize V};
+\draw[arr] (lp)  -- (adc)  node[midway,above]{\scriptsize V};
+\draw[arr] (adc) -- ++(0,-1.2) -| (ber);
+\draw[arr] (ber) -- (qt)   node[midway,above]{\scriptsize Pa $\to$ Q};
+\end{tikzpicture}
+\caption{Pipeline de simulation MATLAB/Simulink}
+\label{fig:sim_pipeline}
+\end{figure}
+
+\section{Organisation des fichiers :}
+\label{sec:sim_fichiers}
+
+\begin{verbatim}
+ simulink_model/
+   ├── build_spiroflow_simulink.m  # Construit spiroflow.slx
+   ├── spiroflow.slx               # Modèle Simulink généré
+   ├── export_csv.m                # Lance sim + exporte CSV
+   └── spiroflow_output.csv        # le fichier CSV a envoyer au serveur
+\end{verbatim}
+
+Le modèle Simulink est généré \emph{programmatiquement} par
+\code{build\_spiroflow\_simulink.m} (pas de modèle Simulink géré
+manuellement). Cette approche garantit la reproductibilité.
+
+\section{Bloc 1 : modèle de pression différentielle :}
+\label{sec:sim_dp}
+
+La courbe $\Delta P(t)$ simule un effort expiratoire forcé typique.
+Elle est générée sous MATLAB par :
+
+\begin{lstlisting}[style=matlab, caption={Génération du signal \(\Delta P(t)\) — spiroflow\_simulation.m}]
+t  = 0:0.01:6;           % 6 s, pas 10 ms
+Fs = 100;                % Hz
+
+% Montée rapide (0-0.4 s), plateau (0.4-1.5 s), descente exponentielle
+dP = zeros(size(t));
+mask_rise    = t >= 0   & t < 0.4;
+mask_plateau = t >= 0.4 & t < 1.5;
+mask_decay   = t >= 1.5;
+
+dP(mask_rise)    = 1800 * (t(mask_rise)   / 0.4).^2;   % Pa
+dP(mask_plateau) = 1800;
+dP(mask_decay)   = 1800 * exp(-0.8*(t(mask_decay)-1.5));
+\end{lstlisting}
+
+La valeur de pointe $\Delta P_{max} = \SI{1800}{\pascal}$ correspond à
+un PEF de $\approx\SI{8}{\liter\per\second}$ pour les dimensions du
+tube de Venturi retenu (Éq.~\eqref{eq:debit}).
+
+\section{Bloc 2 : fonction de transfert MPXV7002DP :}
+\label{sec:sim_mpxv}
+
+Le capteur est modélisé par sa sensibilité statique et son temps de
+réponse. La fonction de transfert est un filtre du premier ordre à
+\SI{1}{\milli\second} de temps de montée :
+
+\begin{equation}
+  G_{capteur}(s) = \frac{10^{-3}}{1 + 10^{-3}\,s}
+  \label{eq:tf_capteur}
+\end{equation}
+
+(gain $S = \SI{1}{\milli\volt\per\pascal}$, pôle à \SI{1000}{\radian\per\second}).
+
+Dans Simulink, ce bloc correspond à un \emph{Transfer Fcn} avec
+numérateur $[10^{-3}]$ et dénominateur $[10^{-3},\,1]$.
+
+\section{Bloc 3 : diviseur de tension :}
+\label{sec:sim_diviseur}
+
+Un gain pur $A_v = 0{,}641$ (cf.\ Éq.~\eqref{eq:diviseur}) modélise
+le pont résistif. Dans Simulink : bloc \emph{Gain} de valeur $0{,}641$.
+
+\section{Bloc 4 : filtre passe-bas bilinéaire :}
+\label{sec:sim_lpf}
+
+Le filtre RC est discrétisé par la transformation bilinéaire (méthode
+de Tustin) à $F_e = \SI{100}{\hertz}$ :
+
+\begin{lstlisting}[style=matlab, caption={Discrétisation du filtre LPF}]
+fc = 9.44;   % Hz
+Ts = 1/100;  % periode echantillonnage 10 ms
+[b_d, a_d] = bilinear([1], [1/(2*pi*fc), 1], 1/Ts);
+% b_d, a_d -> coefficients du filtre discret
+\end{lstlisting}
+
+Dans Simulink, ce bloc est implémenté comme un \emph{Discrete Transfer
+Fcn} avec les coefficients \code{b\_d} et \code{a\_d}.
+
+\section{Bloc 5 : quantification ADS1115 :}
+\label{sec:sim_adc}
+
+La quantification 16 bits est modélisée par un bloc \emph{Quantizer}
+avec un pas de $V_{LSB} = \SI{125}{\micro\volt}$, suivi d'un
+\emph{Saturation} bornant la sortie à $[\SI{0}{\volt},\,\SI{3{,}3}{\volt}]$.
+
+\section{Bloc 6 : inversion Bernoulli :}
+\label{sec:sim_bernoulli}
+
+La tension numérisée est reconvertie en pression, puis en débit par
+l'inversion de l'équation~\eqref{eq:debit} :
+
+\begin{lstlisting}[style=matlab, caption={Inversion Bernoulli pour le calcul du débit}]
+% V_adc -> dP [Pa]
+V_0  = 2.5 * Av;        % tension offset (pression nulle)
+dP_calc = (V_adc - V_0) / (Av * 1e-3);   % mV/Pa -> Pa
+
+% dP [Pa] -> Q [L/s]
+beta = 0.52;
+Cd   = 0.98;
+rho  = 1.204;            % kg/m^3 (air, 20 C)
+D2   = 13e-3;            % m
+A2   = pi * (D2/2)^2;   % m^2
+
+arg = max(0, 2*dP_calc / (rho*(1 - beta^4)));  % clamp negatif
+Q_Ls = Cd * A2 * sqrt(arg) * 1000;              % m^3/s -> L/s
+\end{lstlisting}
+
+Le \code{max(0, ...)} est indispensable : si du bruit ou un transitoire
+rend $\Delta P$ légèrement négatif, l'argument de la racine carrée
+deviendrait négatif, générant des \code{NaN}. C'est précisément pour
+cette raison que le bloc \emph{bruit} a été retiré du modèle Simulink
+(voir Section~\ref{sec:sim_problemes}).
+
+\section{Format de sortie CSV :}
+\label{sec:sim_csv}
+
+Le fichier exporté suit le même format que celui produit par le firmware
+ESP32 :
+
+\begin{lstlisting}[style=json, caption={Format CSV de simulation}]
+DEVICE_ID, Q1, Q2, ...
+SIM-001, 0.000, 0.123, 0.445, ...
+\end{lstlisting}
+
+Ce format commun permet de tester l'interface web avec des données
+simulées avant que le hardware soit disponible.
+
+\section{Utilisation du modèle :}
+\label{sec:sim_utilisation}
+
+\begin{lstlisting}[style=matlab, caption={Séquence d'utilisation du modèle Simulink}]
+% Dans MATLAB :
+build_spiroflow_simulink   % genere spiroflow.slx
+export_csv                 % lance la simulation et exporte CSV
+\end{lstlisting}
+
+\section{Difficultés rencontrées et solutions :}
+\label{sec:sim_problemes}
+
+\subsection{Bloc bruit : zéros parasites dans $Q(t)$ :}
+
+La première version du modèle incluait un bloc \emph{Band-Limited White
+Noise} pour simuler le bruit du capteur. Ce bruit introduisait des
+valeurs de $\Delta P$ légèrement négatives. Or l'inversion de Bernoulli
+prend la racine carrée de $\Delta P$ : pour $\Delta P < 0$, MATLAB
+retournait \code{NaN}, ce qui faisait apparaître des trous dans la
+courbe $Q(t)$. La solution adoptée — retirer le bloc bruit et
+appliquer un \code{max(0, ...)} — élimine le problème. Le bruit peut
+être ré-ajouté ultérieurement avec un plancher explicite.
+
+\subsection{Bloc Clock non connecté :}
+
+Le signal d'horloge du bloc \emph{deltaP\_model} dans Simulink
+nécessitait un bloc \emph{Clock} explicitement câblé à son entrée de
+temps. Sans cette connexion, la simulation tournait en mode
+«instantané» (un seul pas de temps), produisant une courbe plate.
+L'ajout d'un bloc \emph{Clock} et de la connexion correspondante dans
+\code{build\_spiroflow\_simulink.m} a corrigé ce comportement.

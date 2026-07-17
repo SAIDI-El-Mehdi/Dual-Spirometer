@@ -1,0 +1,124 @@
+\babel@toc {french}{}\relax 
+\contentsline {chapter}{Remerciements}{1}{chapter*.1}%
+\contentsline {chapter}{Résumé}{2}{chapter*.2}%
+\contentsline {chapter}{Abstract}{3}{chapter*.3}%
+\contentsline {chapter}{Liste des figures}{8}{chapter*.5}%
+\contentsline {chapter}{Liste des tableaux}{9}{chapter*.6}%
+\contentsline {chapter}{\numberline {1}Introduction et contexte\\ du projet :}{11}{chapter.1}%
+\contentsline {section}{\numberline {1.1}La spirométrie : outil clinique et sportif :}{11}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Problématique et motivation :}{11}{section.1.2}%
+\contentsline {section}{\numberline {1.3}Objectifs du projet SpiroSync :}{12}{section.1.3}%
+\contentsline {chapter}{\numberline {2}Analyse du besoin et cahier des charges :}{13}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Identification des utilisateurs :}{13}{section.2.1}%
+\contentsline {subsection}{\numberline {2.1.1}Le patient :}{13}{subsection.2.1.1}%
+\contentsline {subsection}{\numberline {2.1.2}L'athlète :}{13}{subsection.2.1.2}%
+\contentsline {subsection}{\numberline {2.1.3}Le médecin :}{13}{subsection.2.1.3}%
+\contentsline {subsection}{\numberline {2.1.4}Le coach :}{13}{subsection.2.1.4}%
+\contentsline {section}{\numberline {2.2}Exigences du système :}{14}{section.2.2}%
+\contentsline {subsection}{\numberline {2.2.1}Exigence globale :}{14}{subsection.2.2.1}%
+\contentsline {subsection}{\numberline {2.2.2}Exigences fonctionnelles :}{14}{subsection.2.2.2}%
+\contentsline {subsection}{\numberline {2.2.3}Exigences non fonctionnelles :}{16}{subsection.2.2.3}%
+\contentsline {section}{\numberline {2.3}Diagramme machine d'état :}{19}{section.2.3}%
+\contentsline {section}{\numberline {2.4}Architecture globale du système :}{21}{section.2.4}%
+\contentsline {section}{\numberline {2.5}Choix technologiques :}{21}{section.2.5}%
+\contentsline {subsection}{\numberline {2.5.1}Capteur de débit : tube de Venturi}{21}{subsection.2.5.1}%
+\contentsline {subsection}{\numberline {2.5.2}Microcontrôleur : ESP32-C3}{22}{subsection.2.5.2}%
+\contentsline {subsection}{\numberline {2.5.3}Capteur de pression : MPXV7002DP}{22}{subsection.2.5.3}%
+\contentsline {subsection}{\numberline {2.5.4}ADC externe : ADS1115}{22}{subsection.2.5.4}%
+\contentsline {subsection}{\numberline {2.5.5}Backend : FastAPI (Python)}{22}{subsection.2.5.5}%
+\contentsline {chapter}{\numberline {3}Architecture matérielle :}{23}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Vue d'ensemble de la chaîne d'acquisition :}{23}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Tube de Venturi :}{24}{section.3.2}%
+\contentsline {subsection}{\numberline {3.2.1}Principe physique :}{24}{subsection.3.2.1}%
+\contentsline {subsection}{\numberline {3.2.2}Dimensions et paramètres géométriques :}{25}{subsection.3.2.2}%
+\contentsline {subsection}{\numberline {3.2.3}Résultats de la simulation CFD du tube de Venturi}{27}{subsection.3.2.3}%
+\contentsline {section}{\numberline {3.3}Capteur de pression différentielle MPXV7002DP :}{31}{section.3.3}%
+\contentsline {subsection}{\numberline {3.3.1}Caractéristiques :}{31}{subsection.3.3.1}%
+\contentsline {subsection}{\numberline {3.3.2}Alimentation 5,1 V :}{31}{subsection.3.3.2}%
+\contentsline {section}{\numberline {3.4}Conditionnement du signal :}{31}{section.3.4}%
+\contentsline {subsection}{\numberline {3.4.1}Pont diviseur résistif :}{32}{subsection.3.4.1}%
+\contentsline {subsection}{\numberline {3.4.2}Filtre passe-bas anti-repliement :}{32}{subsection.3.4.2}%
+\contentsline {section}{\numberline {3.5}Convertisseur analogique-numérique ADS1115 :}{33}{section.3.5}%
+\contentsline {subsection}{\numberline {3.5.1}Présentation :}{33}{subsection.3.5.1}%
+\contentsline {subsection}{\numberline {3.5.2}Configuration :}{33}{subsection.3.5.2}%
+\contentsline {section}{\numberline {3.6}Microcontrôleur ESP32-C3 :}{34}{section.3.6}%
+\contentsline {subsection}{\numberline {3.6.1}Présentation du module :}{34}{subsection.3.6.1}%
+\contentsline {subsection}{\numberline {3.6.2}Attribution des GPIO :}{34}{subsection.3.6.2}%
+\contentsline {subsection}{\numberline {3.6.3}Logique applicative embarquée :}{34}{subsection.3.6.3}%
+\contentsline {section}{\numberline {3.7}Gestion de l'alimentation :}{35}{section.3.7}%
+\contentsline {subsection}{\numberline {3.7.1}Chargeur TP4056 :}{35}{subsection.3.7.1}%
+\contentsline {subsection}{\numberline {3.7.2}Protection batterie DW01-A + FS8205A :}{35}{subsection.3.7.2}%
+\contentsline {subsection}{\numberline {3.7.3}Convertisseur élévateur MT3608 :}{35}{subsection.3.7.3}%
+\contentsline {subsection}{\numberline {3.7.4}Régulateur LDO XC6220 :}{36}{subsection.3.7.4}%
+\contentsline {section}{\numberline {3.8}Interface utilisateur locale :}{36}{section.3.8}%
+\contentsline {section}{\numberline {3.9}Stockage local sur carte SD :}{36}{section.3.9}%
+\contentsline {section}{\numberline {3.10}Bilan des composants matériels :}{37}{section.3.10}%
+\contentsline {chapter}{\numberline {4}Architecture logicielle — Serveur FastAPI :}{38}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Stack technologique :}{38}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Architecture logique du backend :}{39}{section.4.2}%
+\contentsline {section}{\numberline {4.3}Structure du projet :}{39}{section.4.3}%
+\contentsline {section}{\numberline {4.4}Modèles de données :}{40}{section.4.4}%
+\contentsline {subsection}{\numberline {4.4.1}Table \texttt {\small users} :}{40}{subsection.4.4.1}%
+\contentsline {subsection}{\numberline {4.4.2}Table \texttt {\small devices} :}{41}{subsection.4.4.2}%
+\contentsline {subsection}{\numberline {4.4.3}Table \texttt {\small tests} :}{41}{subsection.4.4.3}%
+\contentsline {section}{\numberline {4.5}Flux de données : du CSV au tableau de bord :}{42}{section.4.5}%
+\contentsline {section}{\numberline {4.6}API REST — Endpoints :}{42}{section.4.6}%
+\contentsline {subsection}{\numberline {4.6.1}Authentification — \texttt {\small /auth} :}{42}{subsection.4.6.1}%
+\contentsline {subsection}{\numberline {4.6.2}Utilisateurs — \texttt {\small /users} :}{43}{subsection.4.6.2}%
+\contentsline {subsection}{\numberline {4.6.3}Tests spirométriques — \texttt {\small /tests} :}{43}{subsection.4.6.3}%
+\contentsline {subsection}{\numberline {4.6.4}Dispositifs — \texttt {\small /devices} :}{43}{subsection.4.6.4}%
+\contentsline {section}{\numberline {4.7}Sécurité :}{44}{section.4.7}%
+\contentsline {subsection}{\numberline {4.7.1}Hachage des mots de passe :}{44}{subsection.4.7.1}%
+\contentsline {subsection}{\numberline {4.7.2}Authentification JWT :}{44}{subsection.4.7.2}%
+\contentsline {section}{\numberline {4.8}Initialisation de la base de données :}{45}{section.4.8}%
+\contentsline {chapter}{\numberline {5}Interface utilisateur web :}{46}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Architecture générale :}{46}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Rôle des technologies frontend :}{47}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Évolution de l'interface :}{47}{section.5.3}%
+\contentsline {section}{\numberline {5.4}Authentification côté frontend :}{48}{section.5.4}%
+\contentsline {subsection}{\numberline {5.4.1}Formulaire de connexion :}{48}{subsection.5.4.1}%
+\contentsline {subsection}{\numberline {5.4.2}Gestion de session :}{48}{subsection.5.4.2}%
+\contentsline {section}{\numberline {5.5}Tableaux de bord par rôle :}{49}{section.5.5}%
+\contentsline {subsection}{\numberline {5.5.1}Médecin :}{49}{subsection.5.5.1}%
+\contentsline {subsection}{\numberline {5.5.2}Coach :}{49}{subsection.5.5.2}%
+\contentsline {subsection}{\numberline {5.5.3}Patient et athlète :}{49}{subsection.5.5.3}%
+\contentsline {section}{\numberline {5.6}Formulaire de création d'utilisateur :}{49}{section.5.6}%
+\contentsline {subsection}{\numberline {5.6.1}Normalisation de l'identifiant du dispositif :}{50}{subsection.5.6.1}%
+\contentsline {section}{\numberline {5.7}Visualisation des tests spirométriques :}{50}{section.5.7}%
+\contentsline {subsection}{\numberline {5.7.1}Chargement des données :}{50}{subsection.5.7.1}%
+\contentsline {subsection}{\numberline {5.7.2}Courbe débit-temps :}{50}{subsection.5.7.2}%
+\contentsline {section}{\numberline {5.8}Gestion des dispositifs :}{51}{section.5.8}%
+\contentsline {section}{\numberline {5.9}Gestion des erreurs et retours utilisateur :}{51}{section.5.9}%
+\contentsline {section}{\numberline {5.10}Flux complet côté frontend :}{51}{section.5.10}%
+\contentsline {chapter}{\numberline {6}Simulation MATLAB/Simulink de la chaîne d'acquisition :}{52}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Objectif et périmètre :}{52}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Structure du pipeline de simulation :}{52}{section.6.2}%
+\contentsline {section}{\numberline {6.3}Organisation des fichiers :}{52}{section.6.3}%
+\contentsline {section}{\numberline {6.4}Bloc 1 : modèle de pression différentielle :}{53}{section.6.4}%
+\contentsline {section}{\numberline {6.5}Bloc 2 : fonction de transfert MPXV7002DP :}{53}{section.6.5}%
+\contentsline {section}{\numberline {6.6}Bloc 3 : diviseur de tension :}{53}{section.6.6}%
+\contentsline {section}{\numberline {6.7}Bloc 4 : filtre passe-bas bilinéaire :}{54}{section.6.7}%
+\contentsline {section}{\numberline {6.8}Bloc 5 : quantification ADS1115 :}{54}{section.6.8}%
+\contentsline {section}{\numberline {6.9}Bloc 6 : inversion Bernoulli :}{54}{section.6.9}%
+\contentsline {section}{\numberline {6.10}Format de sortie CSV :}{55}{section.6.10}%
+\contentsline {section}{\numberline {6.11}Utilisation du modèle :}{55}{section.6.11}%
+\contentsline {section}{\numberline {6.12}Difficultés rencontrées et solutions :}{55}{section.6.12}%
+\contentsline {subsection}{\numberline {6.12.1}Bloc bruit : zéros parasites dans $Q(t)$ :}{55}{subsection.6.12.1}%
+\contentsline {subsection}{\numberline {6.12.2}Bloc Clock non connecté :}{55}{subsection.6.12.2}%
+\contentsline {chapter}{\numberline {7}Tests et validation :}{56}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Stratégie de validation :}{56}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Tests unitaires — API FastAPI :}{56}{section.7.2}%
+\contentsline {subsection}{\numberline {7.2.1}Authentification :}{56}{subsection.7.2.1}%
+\contentsline {subsection}{\numberline {7.2.2}Gestion des rôles :}{57}{subsection.7.2.2}%
+\contentsline {subsection}{\numberline {7.2.3}Normalisation des identifiants de dispositif :}{57}{subsection.7.2.3}%
+\contentsline {section}{\numberline {7.3}Tests d'intégration — Scénarios complets :}{57}{section.7.3}%
+\contentsline {subsection}{\numberline {7.3.1}Scénario médecin-patient :}{57}{subsection.7.3.1}%
+\contentsline {subsection}{\numberline {7.3.2}Scénario coach-athlète :}{58}{subsection.7.3.2}%
+\contentsline {section}{\numberline {7.4}Difficultés rencontrées :}{58}{section.7.4}%
+\contentsline {chapter}{\numberline {8}Conclusion et perspectives :}{59}{chapter.8}%
+\contentsline {section}{\numberline {8.1}Bilan du travail réalisé :}{59}{section.8.1}%
+\contentsline {section}{\numberline {8.2}Ce qui reste à réaliser :}{60}{section.8.2}%
+\contentsline {section}{\numberline {8.3}Perspectives d'amélioration :}{60}{section.8.3}%
+\contentsline {section}{\numberline {8.4}Conclusion générale :}{60}{section.8.4}%
+\contentsline {chapter}{\numberline {A}Composants matériels du système SpiroSync}{62}{appendix.A}%
+\contentsline {chapter}{\numberline {B}Cahier des exigences SMART}{67}{appendix.B}%

@@ -1,0 +1,319 @@
+%% ================================================================
+%%  Chapitre 4 — Architecture Logicielle : Serveur FastAPI
+%% ================================================================
+\chapter{Architecture logicielle — Serveur FastAPI :}
+\label{chap:backend}
+
+\section{Stack technologique :}
+\label{sec:stack}
+
+Le serveur SpiroSync repose sur les bibliothèques Python suivantes :
+
+\begin{table}[H]
+\centering
+\caption{Stack technique du serveur}
+\label{tab:stack}
+\begin{tabular}{llll}
+\toprule
+\textbf{Bibliothèque} & \textbf{Version} & \textbf{Rôle} \\
+\midrule
+Python         & 3.11   & Interpréteur (Pydantic v1 requis) \\
+FastAPI        & 0.103  & Framework API REST asynchrone \\
+SQLAlchemy     & 1.4    & ORM (Pydantic v1 compatible) \\
+SQLite         & 3.x    & Base de données embarquée \\
+bcrypt         & 4.0    & Hachage des mots de passe \\
+PyJWT          & 2.8    & Génération / vérification JWT \\
+Uvicorn        & 0.23   & Serveur ASGI \\
+Pydantic       & 1.10   & Validation des schémas \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Le choix de Python 3.11 est délibéré : Pydantic v2 (inclus à partir
+de Python 3.12 par certaines distributions) est incompatible avec
+SQLAlchemy 1.4 sans adaptation. La chaîne 3.11 + Pydantic~1.10 +
+SQLAlchemy~1.4 est stable et documentée.
+
+\section{Structure du projet :}
+\label{sec:structure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  dir/.style={font=\ttfamily\footnotesize, anchor=west},
+  file/.style={font=\ttfamily\footnotesize\color{ensa_blue}, anchor=west}
+]
+\node[dir] at (0,0)     {version4/};
+\node[file]at (0.5,-0.4){main.py};
+\node[file]at (0.5,-0.8){database.py};
+\node[file]at (0.5,-1.2){models.py};
+\node[file]at (0.5,-1.6){schemas.py};
+\node[file]at (0.5,-2.0){auth.py};
+\node[file]at (0.5,-2.4){seed.py};
+\node[file]at (0.5,-2.8){requirements.txt};
+\node[dir] at (0.5,-3.2){routers/};
+\node[file]at (1.0,-3.6){\_\_init\_\_.py};
+\node[file]at (1.0,-4.0){auth\_router.py};
+\node[file]at (1.0,-4.4){users\_router.py};
+\node[file]at (1.0,-4.8){tests\_router.py};
+\node[file]at (1.0,-5.2){device\_router.py};
+\end{tikzpicture}
+\caption{Arborescence du projet serveur}
+\label{fig:arbo_back}
+\end{figure}
+
+\section{Modèles de données (SQLAlchemy ORM) :}
+\label{sec:modeles}
+
+Trois tables constituent le schéma de base de données.
+
+\subsection{Table \code{users} :}
+
+\begin{lstlisting}[style=python, caption={Modèle SQLAlchemy — User}]
+class User(Base):
+    __tablename__ = "users"
+
+    id         = Column(Integer, primary_key=True, index=True)
+    first_name = Column(String, nullable=False)
+    last_name  = Column(String, nullable=False)
+    role       = Column(String, nullable=False)   # doctor|coach|patient|athlete
+    password   = Column(String, nullable=False)   # bcrypt hash
+    device_id  = Column(String, nullable=True)    # SPIRO-XXX (patient/athlete)
+    linked_to  = Column(Integer, ForeignKey("users.id"), nullable=True)
+\end{lstlisting}
+
+La colonne \code{device\_id} n'est renseignée que pour les rôles
+\emph{patient} et \emph{athlète} ; elle est \code{NULL} pour médecin
+et coach. La colonne \code{linked\_to} référence l'identifiant du
+médecin ou coach gestionnaire.
+
+\subsection{Table \code{devices} :}
+
+\begin{lstlisting}[style=python, caption={Modèle SQLAlchemy — Device}]
+class Device(Base):
+    __tablename__ = "devices"
+
+    id          = Column(Integer, primary_key=True)
+    device_id   = Column(String, unique=True, nullable=False)  # SPIRO-XXX
+    assigned_to = Column(Integer, nullable=True)               # user.id (int)
+\end{lstlisting}
+
+À noter : \code{assigned\_to} est un entier brut, sans clé étrangère
+SQLAlchemy, pour éviter des circularités dans l'ORM. La contrainte
+d'intégrité est vérifiée applicativement dans les routeurs.
+
+\subsection{Table \code{tests} :}
+
+\begin{lstlisting}[style=python, caption={Modèle SQLAlchemy — SpiroTest}]
+class SpiroTest(Base):
+    __tablename__ = "tests"
+
+    id         = Column(Integer, primary_key=True, index=True)
+    device_id  = Column(String, ForeignKey("devices.device_id"))
+    timestamp  = Column(DateTime, default=datetime.utcnow)
+    fvc        = Column(Float)   # litres
+    fev1       = Column(Float)   # litres
+    pef        = Column(Float)   # L/s
+    ratio      = Column(Float)   # FEV1/FVC (%)
+    samples    = Column(Text)    # JSON: [[t_ms, Q], ...]
+\end{lstlisting}
+
+\section{API REST — Endpoints :}
+\label{sec:api}
+
+\subsection{Authentification — \code{/auth} :}
+
+\begin{table}[H]
+\centering
+\caption{Endpoints du routeur \code{auth\_router}}
+\label{tab:auth_ep}
+\begin{tabular}{p{1.5cm} p{3.5cm} p{3cm} p{5cm}}
+\toprule
+\textbf{Méthode} & \textbf{URL} & \textbf{Auth} & \textbf{Description} \\
+\midrule
+POST & \code{/auth/login}  & Aucune & Retourne un token JWT \\
+GET  & \code{/auth/me}     & Bearer & Profil de l'utilisateur connecté \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La route \code{/auth/login} accepte \code{first\_name}, \code{last\_name}
+et \code{password} en JSON. La recherche en base est insensible à la
+casse grâce à l'opérateur SQLAlchemy \code{ilike} :
+
+\begin{lstlisting}[style=python, caption={Recherche insensible à la casse dans auth\_router.py}]
+user = db.query(User).filter(
+    func.lower(User.first_name) == first_name.lower(),
+    func.lower(User.last_name)  == last_name.lower()
+).first()
+if not user or not bcrypt.checkpw(password.encode(), user.password.encode()):
+    raise HTTPException(status_code=401, detail="Identifiants incorrects")
+token = jwt.encode(
+    {"sub": str(user.id), "role": user.role,
+     "exp": datetime.utcnow() + timedelta(hours=24)},
+    SECRET_KEY, algorithm="HS256"
+)
+return {"access_token": token, "token_type": "bearer"}
+\end{lstlisting}
+
+\subsection{Utilisateurs — \code{/users} :}
+
+\begin{table}[H]
+\centering
+\caption{Endpoints du routeur \code{users\_router}}
+\label{tab:users_ep}
+\begin{tabular}{p{1.5cm} p{4.5cm} p{3cm} p{4.5cm}}
+\toprule
+\textbf{Méthode} & \textbf{URL} & \textbf{Rôle requis} & \textbf{Description} \\
+\midrule
+POST & \code{/users/register}       & Médecin / Coach & Crée un patient ou athlète \\
+GET  & \code{/users/patients}       & Médecin         & Liste les patients du médecin \\
+GET  & \code{/users/athletes}       & Coach           & Liste les athlètes du coach \\
+POST & \code{/users/link}           & Médecin / Coach & Associe un patient/athlète \\
+DELETE & \code{/users/unlink/\{id\}} & Médecin / Coach & Désassocie \\
+GET  & \code{/users/search}         & Médecin / Coach & Recherche par nom \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Règle métier importante : un médecin ne peut créer que des patients,
+un coach uniquement des athlètes. Cette contrainte est vérifiée
+côté serveur avant toute insertion :
+
+\begin{lstlisting}[style=python, caption={Vérification du rôle créateur dans users\_router.py}]
+allowed = {"doctor": "patient", "coach": "athlete"}
+if current_user.role not in allowed:
+    raise HTTPException(403, "Rôle non autorisé à créer des utilisateurs")
+if body.role != allowed[current_user.role]:
+    raise HTTPException(400,
+        f"Un {current_user.role} ne peut créer que des "
+        f"{allowed[current_user.role]}")
+\end{lstlisting}
+
+Le mot de passe par défaut lors de la création par un médecin/coach
+est \code{NomDeFamily\_Prénom} (e.g.\ \code{Meziane\_Yassine}). Ce
+mécanisme évite de communiquer un mot de passe complexe au patient
+lors de sa première visite.
+
+\subsection{Tests spirométriques — \code{/tests} :}
+
+\begin{table}[H]
+\centering
+\caption{Endpoints du routeur \code{tests\_router}}
+\label{tab:tests_ep}
+\begin{tabular}{p{1.5cm} p{3.5cm} p{3.5cm} p{5cm}}
+\toprule
+\textbf{Méthode} & \textbf{URL} & \textbf{Auth} & \textbf{Description} \\
+\midrule
+POST & \code{/tests/}        & Device token  & Enregistre un test (depuis ESP32) \\
+GET  & \code{/tests/}        & Bearer (user) & Liste les tests accessibles \\
+GET  & \code{/tests/\{id\}}  & Bearer (user) & Détail d'un test (avec samples) \\
+DELETE & \code{/tests/\{id\}}& Médecin/Coach & Supprime un test \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La route \code{POST /tests/} est appelée par le firmware ESP32 après
+la fin d'une session. Le corps de la requête est :
+
+\begin{lstlisting}[style=json, caption={Corps JSON de soumission d'un test}]
+{
+  "device_id": "SPIRO-001",
+  "fvc":    4.82,
+  "fev1":   3.61,
+  "pef":    5.20,
+  "ratio":  74.9,
+  "samples": [[0,0.0],[10,0.12],[20,0.45], ...]
+}
+\end{lstlisting}
+
+\subsection{Dispositifs — \code{/devices} :}
+
+Les routes \code{/devices} permettent au médecin/coach de lister les
+dispositifs disponibles (\code{GET /devices/available}) et d'attribuer
+un spiromètre à un patient (\code{PUT /devices/assign}).
+
+\section{Sécurité :}
+\label{sec:securite}
+
+\subsection{Hachage des mots de passe :}
+
+bcrypt est utilisé avec un facteur de travail (\emph{cost factor}) de
+12 (soit $2^{12} = 4096$ tours de hachage). Ce paramètre représente un
+compromis raisonnable entre sécurité et latence de login ($<
+\SI{200}{\milli\second}$ sur matériel moderne).
+
+\begin{lstlisting}[style=python, caption={Vérification du mot de passe}]
+import bcrypt
+
+def verify_password(plain: str, hashed: str) -> bool:
+    return bcrypt.checkpw(plain.encode("utf-8"),
+                          hashed.encode("utf-8"))
+
+def hash_password(plain: str) -> str:
+    salt = bcrypt.gensalt(rounds=12)
+    return bcrypt.hashpw(plain.encode("utf-8"), salt).decode("utf-8")
+\end{lstlisting}
+
+\subsection{Tokens JWT :}
+
+Les tokens JWT sont signés avec l'algorithme HS256 et une clé secrète
+de \SI{256}{\bit} générée à la création du projet. Le payload inclut :
+\begin{itemize}
+  \item \code{sub} : identifiant utilisateur ;
+  \item \code{role} : rôle actif ;
+  \item \code{exp} : timestamp d'expiration (24 h).
+\end{itemize}
+
+La validation se fait via un \emph{dependency} FastAPI réutilisable :
+
+\begin{lstlisting}[style=python, caption={Dépendance FastAPI de validation JWT}]
+from fastapi import Depends, HTTPException
+from fastapi.security import OAuth2PasswordBearer
+import jwt
+
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
+
+async def get_current_user(token: str = Depends(oauth2_scheme),
+                           db: Session = Depends(get_db)):
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=["HS256"])
+        user_id = int(payload.get("sub"))
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(401, "Token expiré")
+    except jwt.InvalidTokenError:
+        raise HTTPException(401, "Token invalide")
+    user = db.query(User).get(user_id)
+    if not user:
+        raise HTTPException(401, "Utilisateur introuvable")
+    return user
+\end{lstlisting}
+
+\section{Base de données : initialisation et données de test :}
+\label{sec:seed}
+
+Le script \code{seed.py} peuple la base avec des comptes de démonstration.
+Le Tableau~\ref{tab:seed} liste ces comptes (mot de passe par défaut :
+\textbf{1234}).
+
+\begin{table}[H]
+\centering
+\caption{Comptes de démonstration (mot de passe : 1234)}
+\label{tab:seed}
+\begin{tabular}{llll}
+\toprule
+\textbf{Login (Prénom Nom)} & \textbf{Rôle} & \textbf{Dispositif} & \textbf{Gestionnaire} \\
+\midrule
+Karim Benali    & Médecin  & —          & — \\
+Omar Hamza      & Coach    & —          & — \\
+Yassine Meziane & Patient  & SPIRO-001  & Benali \\
+Sara Kaci       & Athlète  & SPIRO-002  & Hamza \\
+Karim Boudali   & Patient  & SPIRO-003  & Benali \\
+Omar Tahir      & Athlète  & SPIRO-004  & Hamza \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Les dispositifs SPIRO-001 à SPIRO-020 sont pré-insérés. SPIRO-005 à
+SPIRO-020 restent disponibles pour l'attribution.
+

@@ -1,0 +1,26 @@
+%% ================================================================
+%%  Abstract
+%% ================================================================
+
+This report presents the design and implementation of \textbf{SpiroSync},
+a connected and intelligent spirometer developed as part of the technical
+project of the Mechatronics Engineering program at ENSA Agadir.
+\vspace{0.2cm}
+
+The device measures the respiratory airflow rate (the user's exhalation) by means of
+a Venturi tube with the following parameters: (\SI{25}{\milli\meter} / \SI{13}{\milli\meter},
+$\beta = 0.52$, $C_d = 0.98$), coupled with an MPXV7002DP differential pressure sensor.
+The analog signal passes through a signal conditioning stage
+(voltage divider $A_v = 0.641$, anti-aliasing filter at \SI{9.44}{\hertz})
+before being digitized by a 16-bit ADS1115 via \IIC. An ESP32-C3
+microcontroller (RISC-V, WiFi) performs the airflow calculation using
+Bernoulli's equation, saves the data in CSV format on an SD card, and transmits it to a
+FastAPI server.
+\vspace{0.2cm}
+
+The software platform, developed using Python 3.11 / FastAPI / SQLite,
+manages four distinct roles (doctor, coach, patient, athlete) with
+JWT authentication and bcrypt hashing. A multi-role web interface
+(HTML/CSS/JS) provides dashboards, device management, and
+visualization of spirometric curves (FVC, FEV1, PEF). The signal
+processing chain was fully simulated using MATLAB/Simulink.

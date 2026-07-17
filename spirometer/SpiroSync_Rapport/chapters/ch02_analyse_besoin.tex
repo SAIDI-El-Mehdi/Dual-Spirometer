@@ -1,0 +1,468 @@
+%% ================================================================
+%%  Chapitre 2 — Analyse du Besoin et Cahier des Charges
+%% ================================================================
+\chapter{Analyse du besoin et cahier des charges :}
+\label{chap:analyse}
+
+\section{Identification des utilisateurs :}
+\label{sec:utilisateurs}
+
+SpiroSync s'adresse à quatre profils d'utilisateurs aux besoins
+distincts. Cette diversité a conditionné dès le départ l'architecture
+du système, en particulier la gestion des rôles côté serveur.
+
+\subsection{Le patient :}
+Un patient est une personne en suivi médical (asthme, BPCO, mucoviscidose…).
+Il possède un spiromètre SpiroSync — identifié par un code du type
+\code{SPIRO-001} — et effectue ses tests à domicile selon les prescriptions
+du médecin. Il consulte ses résultats via l'interface web mais ne peut
+pas modifier les données d'autres utilisateurs.
+
+\subsection{L'athlète :}
+Profil analogue au patient, mais dans un contexte sportif. L'athlète
+est rattaché à un coach (et non à un médecin) et suit l'évolution de
+ses paramètres respiratoires en lien avec sa charge d'entraînement.
+
+\subsection{Le médecin :}
+Le médecin gère une liste de patients. Il peut créer des comptes
+patients (avec un mot de passe provisoire au format
+\code{NomPrenom}), leur attribuer un dispositif et consulter
+l'historique de leurs tests. Il ne dispose pas de spiromètre physique
+propre.
+
+\subsection{Le coach :}
+Rôle miroir du médecin pour le monde sportif : il gère des athlètes,
+accède à leurs données spirométriques et suit leur progression. Même
+restriction : pas de dispositif physique associé au compte coach.
+
+\pagebreak
+\section{Exigences du système :}
+\label{sec:exigences}
+
+Les exigences du système sont structurées sur trois niveaux : une
+exigence racine, des exigences parentes regroupées par domaine, et
+des exigences enfants qui en détaillent le contenu opérationnel.
+
+\subsection{Exigence globale :}
+\label{ssec:exigence_globale}
+
+Le Tableau~\ref{tab:exigence_globale} présente l'exigence racine du
+système ainsi que ses deux branches directes, fonctionnelle et non
+fonctionnelle.
+
+\begin{longtable}{p{2cm} p{3.5cm} p{8cm}}
+  \caption{Exigence globale du système SpiroSync}
+  \label{tab:exigence_globale} \\
+  \toprule
+  \textbf{Code} & \textbf{Désignation} & \textbf{Description} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{3}{c}{\small\textit{(suite du Tableau~\ref{tab:exigence_globale})}} \\
+  \toprule
+  \textbf{Code} & \textbf{Désignation} & \textbf{Description} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+
+  REQ-00 & Système SpiroSync & Le système SpiroSync doit assurer l'acquisition du débit respiratoire, le stockage local des données, leur transmission vers une plateforme web, ainsi que l'analyse spirométrique des résultats pour différents profils d'utilisateurs. \\
+  EF-00 & Exigences fonctionnelles & Les exigences fonctionnelles décrivent les services que le système doit fournir à l'utilisateur, depuis la mesure du souffle jusqu'à l'affichage et la gestion des résultats sur la plateforme. \\
+  ENF-00 & Exigences non fonctionnelles & Les exigences non fonctionnelles définissent les contraintes de qualité du système, notamment la précision, la performance, la sécurité, la robustesse, l'autonomie, la portabilité et l'hygiène. \\
+
+\end{longtable}
+
+\subsection{Exigences fonctionnelles :}
+\label{ssec:exigences_fonct}
+
+Le Tableau~\ref{tab:ef_parent} regroupe les six exigences parentes par
+domaine fonctionnel, et le Tableau~\ref{tab:ef_enfant} en détaille les
+exigences enfants.
+
+\begin{longtable}{p{2cm} p{2.8cm} p{8.7cm}}
+  \caption{Exigences fonctionnelles — exigences parentes par domaine}
+  \label{tab:ef_parent} \\
+  \toprule
+  \textbf{Code} & \textbf{Domaine} & \textbf{Description} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{3}{c}{\small\textit{(suite du Tableau~\ref{tab:ef_parent})}} \\
+  \toprule
+  \textbf{Code} & \textbf{Domaine} & \textbf{Description} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+
+  EFM-00 & Mesure & Le système doit mesurer le débit d'air expiré en temps réel et produire les grandeurs spirométriques nécessaires à l'analyse médicale ou sportive. \\
+  EFS-00 & Stockage & Le système doit sauvegarder localement les données de chaque test afin de garantir leur disponibilité même en cas d'absence temporaire de connexion Internet. \\
+  EFC-00 & Connectivité & Le système doit permettre la transmission des données mesurées vers un serveur distant afin d'assurer le traitement, l'archivage et la consultation des résultats. \\
+  EFU-00 & Utilisateurs & Le système doit gérer les utilisateurs de manière sécurisée selon leurs rôles, leurs droits d'accès et leurs responsabilités dans l'utilisation de la plateforme. \\
+  EFD-00 & Dispositifs & Le système doit assurer l'identification unique des spiromètres connectés et leur association contrôlée à un seul utilisateur afin d'éviter toute confusion des données. \\
+  EFI-00 & Interface & L'interface web doit permettre aux utilisateurs d'accéder facilement aux tableaux de bord, à l'historique des tests et aux courbes spirométriques selon leur rôle. \\
+
+\end{longtable}
+
+\begin{longtable}{p{3cm} p{4cm} p{7cm}}
+  \caption{Exigences fonctionnelles — exigences enfants}
+  \label{tab:ef_enfant} \\
+  \toprule
+  \textbf{Domaine} & \textbf{Exigence} & \textbf{Description} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{3}{c}{\small\textit{(suite du Tableau~\ref{tab:ef_enfant})}} \\
+  \toprule
+  \textbf{Domaine} & \textbf{Exigence} & \textbf{Description} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+
+  Mesure & EFM-01 & Mesurer le débit d'air expiré en temps réel pendant la durée du test \\
+  Mesure & EFM-02 & Calculer FVC, FEV1, PEF à partir de la courbe débit-temps \\
+  Mesure & EFM-03 & Fréquence d'échantillonnage minimale de \SI{100}{Hz} \\
+  Stockage & EFS-01 & Enregistrer chaque test en CSV sur carte SD \\
+  Connectivité & EFC-01 & Transmettre les données au serveur via WiFi (802.11n) \\
+  Utilisateurs & EFU-01 & Authentification sécurisée (login + mot de passe) \\
+  Utilisateurs & EFU-02 & Gestion de 4 rôles : médecin, coach, patient, athlète \\
+  Utilisateurs & EFU-03 & Un médecin enregistre uniquement des patients \\
+  Utilisateurs & EFU-04 & Un coach enregistre uniquement des athlètes \\
+  Dispositifs & EFD-01 & Chaque spiromètre possède un identifiant unique (\code{SPIRO-XXX}) \\
+  Dispositifs & EFD-02 & Un dispositif est assigné à un seul patient ou athlète \\
+  Interface & EFI-01 & Tableau de bord par rôle avec historique des tests \\
+  Interface & EFI-02 & Visualisation graphique des courbes spirométriques \\
+  Interface & EFI-03 & Formulaire de création d'utilisateur avec validation \\
+
+\end{longtable}
+
+\subsection{Exigences non fonctionnelles :}
+\label{ssec:exigences_nf}
+
+Le Tableau~\ref{tab:enf_parent} regroupe les cinq exigences parentes
+par domaine non fonctionnel, et le Tableau~\ref{tab:enf_enfant} en
+détaille les exigences enfants.
+
+\begin{longtable}{p{2cm} p{2.8cm} p{8.7cm}}
+  \caption{Exigences non fonctionnelles — exigences parentes par domaine}
+  \label{tab:enf_parent} \\
+  \toprule
+  \textbf{Code} & \textbf{Domaine} & \textbf{Description} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{3}{c}{\small\textit{(suite du Tableau~\ref{tab:enf_parent})}} \\
+  \toprule
+  \textbf{Code} & \textbf{Domaine} & \textbf{Description} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+
+  ENFP-00 & Performance & Le système doit garantir une mesure fiable du débit respiratoire et afficher les résultats dans un délai suffisamment court pour permettre une utilisation fluide. \\
+  ENFS-00 & Sécurité & Le système doit protéger l'accès aux données utilisateurs par des mécanismes d'authentification et de sécurisation adaptés à une plateforme de suivi médical ou sportif. \\
+  ENFT-00 & Technique & Le système doit respecter les contraintes techniques liées à la portabilité logicielle, à l'autonomie énergétique et au coût matériel cible. \\
+  ENFR-00 & Robustesse & Les composants physiques du système doivent résister aux contraintes mécaniques et environnementales liées à l'utilisation répétée, au transport et aux opérations de maintenance. \\
+  ENFH-00 & Hygiène & Les éléments en contact avec l'utilisateur doivent garantir une utilisation hygiénique, sûre et adaptée au contact respiratoire. \\
+
+\end{longtable}
+
+\begin{longtable}{p{3.2cm} p{2.3cm} p{8.5cm}}
+  \caption{Exigences non fonctionnelles — exigences enfants}
+  \label{tab:enf_enfant} \\
+  \toprule
+  \textbf{Domaine} & \textbf{Exigence} & \textbf{Description} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{3}{c}{\small\textit{(suite du Tableau~\ref{tab:enf_enfant})}} \\
+  \toprule
+  \textbf{Domaine} & \textbf{Exigence} & \textbf{Description} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+
+  Performance & ENFP-01 & Erreur relative sur le débit $< 5\,\%$ par rapport à un spiromètre de référence (objectif de validation) \\
+  Performance & ENFP-02 & Latence d'affichage des résultats $< \SI{5}{\second}$ entre la fin d'un test et l'affichage sur l'interface web \\
+  Sécurité & ENFS-01 & Mots de passe stockés avec bcrypt (facteur de coût 12) ; tokens JWT signés HS256, durée \SI{24}{\hour} \\
+  Technique & ENFT-01 & Firmware ESP32 et serveur FastAPI fonctionnels sans modification sur Linux et Windows \\
+  Technique & ENFT-02 & Autonomie $> 4\,\text{h}$ en usage intensif (batterie Li-Po \SI{3.7}{\volt} / \SI{2000}{\milli\ampere\hour}) \\
+  Technique & ENFT-03 & Coût matériel cible $< 350$~DH par spiromètre (composants seuls, sans boîtier) \\
+  Robustesse & ENFR-01 & Tube Venturi résiste sans déformation à un débit de pointe $> \SI{12}{\liter\per\second}$ \\
+  Robustesse & ENFR-02 & Surface interne (Ra $< \SI{1.6}{\micro\meter}$) garantissant un écoulement laminaire \\
+  Robustesse & ENFR-03 & Boîtier résistant à une chute accidentelle de 1 m sur sol dur \\
+  Robustesse & ENFR-04 & Intégrité mécanique du tube conservée entre \SI{5}{\celsius} et \SI{40}{\celsius} \\
+  Hygiène & ENFH-01 & Matériaux en contact avec le flux respiratoire biocompatibles \\
+  Hygiène & ENFH-02 & Embout buccal interchangeable \\
+  Hygiène & ENFH-03 & Filtre salivaire remplaçable sans outil \\
+
+\end{longtable}
+
+
+\section{Diagramme machine d'état :}
+\begin{figure}[H]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    topstate/.style={
+    draw=#1!70!black,
+    fill=#1!10,
+    very thick,
+    rounded corners=8pt,
+    minimum width=2.4cm,
+    minimum height=0.75cm,
+    align=center,
+    inner sep=4pt,
+    font=\normalfont\small\bfseries
+    },
+    state/.style={
+    draw=#1!70!black,
+    fill=#1!10,
+    very thick,
+    rounded corners=8pt,
+    minimum width=6.0cm,
+    minimum height=1.25cm,
+    align=center,
+    inner sep=7pt,
+    font=\normalfont\normalsize\bfseries
+    },
+    phase/.style={
+    draw=#1!70!black,
+    fill=#1!10,
+    very thick,
+    rounded corners=8pt,
+    minimum width=6.0cm,
+    minimum height=1.55cm,
+    align=center,
+    inner sep=7pt,
+    font=\normalfont\normalsize\bfseries
+    },
+    arrow/.style={
+    -{Stealth[length=3.2mm,width=2.2mm]},
+    line width=1pt,
+    draw=black!75
+    },
+    looparrow/.style={
+    -{Stealth[length=3.2mm,width=2.2mm]},
+    line width=1pt,
+    draw=blue!60!black,
+    rounded corners=12pt
+    },
+    powerarrow/.style={
+    -{Stealth[length=3.2mm,width=2.2mm]},
+    line width=1pt,
+    draw=red!60!black,
+    rounded corners=12pt
+    },
+    txt/.style={
+    font=\normalfont\footnotesize,
+    inner sep=2pt,
+    align=left,
+    text=black!90
+    },
+    smalltxt/.style={
+    font=\normalfont\scriptsize,
+    inner sep=1.5pt,
+    align=left,
+    text=black!90
+    }
+    ]
+
+    % ---- Top cluster: power on/off + charging ----
+    \node[circle, fill=black!80, minimum size=5mm, inner sep=0pt] (init) at (0,0) {};
+
+    \node[topstate=gray] (off)     at (0,-1.4)   {OFF};
+    \node[topstate=gray] (charge)  at (-6.8,-1.4) {CHARGING};
+    \node[topstate=gray] (full)    at (-6.8,-3.4) {BATTERY\_FULL};
+    \node[topstate=cyan] (on)      at (0,-3.4)   {ON};
+
+    \draw[arrow] (init) -- (off);
+
+    \draw[arrow]
+    (off.north) -- ++(0,0.85)
+    -| (charge.north)
+    node[pos=0.27, above, smalltxt] {BATTERY\_CHARGER\_CONNECTED};
+
+    \draw[arrow]
+    (charge.east) -- (off.west)
+    node[midway, above=5mm, smalltxt] {CHARGER\_DISCONNECTED};
+
+    \draw[arrow] (charge.south) -- (full.north)
+    node[midway, right=1mm, smalltxt] {CHARGING\_COMPLETED};
+
+    \draw[looparrow]
+    (full.west) -- (-10.0,-3.4)
+    -- (-10.0,-0.85)
+    -- (-1.2,-0.85)
+    -- (off.north west);
+
+    \draw[arrow] (off.south) -- (on.north)
+    node[midway, right=6mm, txt] {START\_BUTTON\_PUSH [POWER\_exist == true]};
+
+    % ---- Composite state: measurement / transmission pipeline ----
+    \draw[draw=yellow!55!black, very thick, rounded corners=14pt, fill=yellow!8]
+    (-4.4,-5.2) rectangle (4.6,-22.0);
+
+    \node[circle, fill=black!80, minimum size=5mm, inner sep=0pt] (cinit) at (0,-6.2) {};
+
+    \node[phase=blue]   (internalTx)   at (0,-8.0)  {INTERNAL\_TRANSMISSION\\[1.5mm]PHASE};
+    \node[state=violet] (internalProc) at (0,-11.3) {INTERNAL\_DATA\_PROCESSING};
+    \node[phase=orange] (externalTx)   at (0,-14.6) {EXTERNAL\_TRANSMISSION\\[1.5mm]PHASE};
+    \node[state=red]    (externalProc) at (0,-17.9) {EXTERNAL\_DATA\_PROCESSING};
+    \node[phase=green]  (dataPresent)  at (0,-21.2) {DATA\_PRESENT\\[1.5mm]ON THE PLATFORM};
+
+    \coordinate (composite-east) at (4.6,-13.6);
+    \coordinate (composite-north) at (0,-5.2);
+
+    \draw[arrow] (on.south) -- (composite-north)
+    node[midway, right=6mm, txt] {START\_BUTTON\_PUSH [POWER\_exist == true]};
+
+    \draw[arrow] (cinit) -- (internalTx)
+    node[midway, right=6mm, txt] {[FORCED\_EXPIRATION]};
+
+    \draw[arrow] (internalTx) -- (internalProc)
+    node[midway, right=8mm, txt, text width=9cm]
+    {[STOP\_BUTTON\_PUSH and internalDataTransmissionSuccess == true]};
+
+    \draw[arrow] (internalProc) -- (externalTx)
+    node[midway, right=8mm, txt, text width=9cm]
+    {[SERVER\_CONNECTING and internalDataProcessingSuccess == true]};
+
+    \draw[arrow] (externalTx) -- (externalProc)
+    node[midway, right=6mm, txt, text width=7.5cm]
+    {[externalDataTransmissionSuccess == true]};
+
+    \draw[arrow] (externalProc) -- (dataPresent)
+    node[midway, right=6mm, txt, text width=7.5cm]
+    {[externalDataProcessingSuccess == true]};
+
+    % ---- Loop-back transitions ----
+    \draw[looparrow]
+    (dataPresent.west) -- (-12.5,-21.2)
+    -- (-12.5,-2.4)
+    -- (on.north west);
+
+    \draw[powerarrow]
+    (composite-east) -- ++(6.0,0)
+    -- ++(0,12.2)
+    -- (off.east)
+    node[pos=0.55, right=3mm,above=3mm, txt] {POWER\_LOST};
+
+  \end{tikzpicture}%
+  }
+  \caption{Diagramme d'états du cycle de fonctionnement du système SpiroSync}
+  \label{fig:state_machine_spirosync}
+\end{figure}
+Le diagramme d'états ci-dessus décrit le cycle de vie complet du système SpiroSync, depuis sa mise sous tension jusqu'à la mise à disposition des résultats d'un test sur la plateforme.
+ 
+Gestion de l'alimentation et de la charge. À la mise sous tension, le système entre dans l'état OFF. Depuis cet état, le branchement du chargeur déclenche la transition BATTERY\_\allowbreak CHARGER\_\allowbreak CONNECTED, faisant passer le système à l'état CHARGING. Celui-ci évolue ensuite vers l'état BATTERY\_\allowbreak FULL une fois la charge terminée (transition CHARGING\_\allowbreak COMPLETED), ou retourne directement à OFF si le chargeur est débranché avant la fin (transition CHARGER\_\allowbreak DISCONNECTED). Depuis BATTERY\_\allowbreak FULL, le système retourne automatiquement à OFF, prêt à être utilisé. Pour allumer l'appareil, l'utilisateur déclenche la transition START\_\allowbreak BUTTON\_\allowbreak PUSH, gardée par la condition [POWER\_\allowbreak exist == true] : le système passe alors de OFF à ON, cette garde s'assurant qu'une alimentation suffisante est disponible avant d'autoriser l'allumage.
+
+Déroulement d'un test de spirométrie. Depuis l'état ON, une nouvelle occurrence de la transition START\_\allowbreak BUTTON\_\allowbreak PUSH [POWER\_\allowbreak exist == true] fait entrer le système dans l'état composite qui pilote le déroulement d'un test. Ce sous-système démarre par son propre état initial, qui transite vers INTERNAL\_\allowbreak TRANSMISSION\_\allowbreak PHASE dès que survient l'événement FORCED\_\allowbreak EXPIRATION, c'est-à-dire dès que le patient souffle dans le spiromètre. Une fois les données de débit transmises en interne et le bouton d'arrêt pressé (garde [STOP\_\allowbreak BUTTON\_\allowbreak PUSH and internalDataTransmissionSuccess == true]), le système passe à INTERNAL\_\allowbreak DATA\_\allowbreak PROCESSING, où les données brutes sont traitées localement. Le traitement terminé et la connexion au serveur établie (garde [SERVER\_\allowbreak CONNECTING and internalDataProcessingSuccess == true]), le système entre dans EXTERNAL\_\allowbreak TRANSMISSION\_\allowbreak PHASE, correspondant à l'envoi des données vers la plateforme via WiFi. Une fois cette transmission externe réussie (garde [externalDataTransmissionSuccess == true]), l'état EXTERNAL\_\allowbreak DATA\_\allowbreak PROCESSING prend le relais pour le traitement côté serveur. Enfin, lorsque ce traitement aboutit (garde [externalDataProcessingSuccess == true]), le système atteint l'état DATA\_\allowbreak PRESENT\_\allowbreak ON\_\allowbreak THE\_\allowbreak PLATFORM : les résultats du test sont désormais visibles sur la plateforme.
+
+Retour à l'état prêt et gestion des pertes d'alimentation. Une fois les données présentes sur la plateforme, le système retourne automatiquement à l'état ON, prêt pour un nouveau test, sans qu'il soit nécessaire de repasser par OFF. Par ailleurs, à tout moment durant le déroulement d'un test --- c'est-à-dire dans n'importe quel sous-état de l'état composite --- une perte d'alimentation déclenche la transition POWER\_\allowbreak LOST, qui ramène immédiatement le système à l'état OFF, quel que soit l'état interne en cours. Cette transition de secours, attachée à la frontière de l'état composite plutôt qu'à chacun de ses sous-états individuellement, garantit qu'aucune perte d'alimentation ne laisse le système dans un état incohérent.
+
+\pagebreak
+\section{Architecture globale du système :}
+\label{sec:archi_globale}
+
+La Figure~\ref{fig:archi_globale} illustre les quatre couches du
+système SpiroSync.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    box/.style={draw, rounded corners=4pt, minimum width=3.5cm,
+    minimum height=1cm, align=center, font=\small},
+    layer/.style={draw=gray!50, fill=gray!5, rounded corners=6pt,
+    dashed, inner sep=8pt},
+    arrow/.style={-Stealth, thick, color=ensa_blue}
+    ]
+
+    %% Couche 1 : Physique
+    \node[box, fill=blue!10] (venturi) at (0,0) {Tube Venturi\\{\scriptsize PLA — \SI{25}{\milli\meter}/\SI{13}{\milli\meter}}};
+
+    %% Couche 2 : Acquisition
+    \node[box, fill=teal!10] (cond)    at (0,-2) {Conditionnement\\{\scriptsize Div.\ tension + LPF}};
+    \node[box, fill=teal!10] (adc)     at (6,-2) {ADS1115\\{\scriptsize 16 bits, \IIC}};
+    \node[box, fill=teal!10] (esp32)   at (10,-2) {ESP32-C3\\{\scriptsize RISC-V, WiFi}};
+
+    %% Couche 3 : Serveur
+    \node[box, fill=orange!10] (server) at (4,-4) {Serveur FastAPI\\{\scriptsize SQLite, JWT, Python 3.11}};
+    \node[box, fill=orange!10] (sd)     at (10,-4) {Carte SD\\{\scriptsize CSV local}};
+
+    %% Couche 4 : Client
+    \node[box, fill=green!10] (web) at (2,-6) {Interface Web\\{\scriptsize 4 rôles, graphiques}};
+    \node[box, fill=green!10] (mob) at (6,-6) {API REST\\{\scriptsize JSON / HTTP}};
+
+    %% Flèches
+    \draw[arrow] (venturi) -- (cond) node[midway,right]{\scriptsize $\Delta P$};
+    \draw[arrow] (cond) -- (adc)    node[midway,above]{\scriptsize analogique};
+    \draw[arrow] (adc)  -- (esp32)  node[midway,above]{\scriptsize \IIC};
+    \draw[arrow] (esp32) -- (server) node[midway,right]{\scriptsize WiFi/HTTP};
+    \draw[arrow] (esp32) -- (sd)     node[midway,above]{\scriptsize SPI};
+    \draw[arrow] (server) -- (web);
+    \draw[arrow] (server) -- (mob);
+
+  \end{tikzpicture}
+  \caption{Architecture globale du système SpiroSync}
+  \label{fig:archi_globale}
+\end{figure}
+\section{Choix technologiques :}
+\label{sec:choix_techno}
+
+\subsection{Capteur de débit : tube de Venturi}
+Plusieurs technologies de mesure du débit ventilatoire existent en
+spirométrie : pneumotachographe à grille (type Fleisch), turbine à
+palette, anémométrie à fil chaud, débitmètre ultrasonique, ou
+restriction à pression différentielle comme le tube de Venturi. Ce
+dernier a été retenu plutôt que les deux solutions les plus courantes
+en spirométrie grand public — turbine et Fleisch — pour deux raisons
+précises.
+
+Premier constat : pas de pièce mobile, contrairement à la turbine. Le
+Venturi évite ainsi l'usure mécanique et le retard de réponse au pic
+de débit (PEF), un défaut connu des turbines à inertie lors d'une
+expiration forcée. Deuxième point : contrairement à la grille fine du
+Fleisch — sensible à la condensation de l'air expiré, chaud et saturé
+en vapeur d'eau, et au colmatage salivaire — le convergent Venturi
+reste un simple tube lisse. Plus facile à nettoyer, ce qui rejoint
+directement les exigences d'hygiène (ENFH) du
+Tableau~\ref{tab:enf_enfant}.
+
+\pagebreak
+Le fil chaud et l'ultrasonique ont aussi été écartés. Le premier
+souffre d'une sensibilité croisée à la température et à l'humidité de
+l'air expiré ; le second, plus précis, embarque une électronique
+nettement plus coûteuse — un critère qui pèse face au coût matériel
+cible de $350$~DH (ENFT-03). Reste un inconvénient à assumer : la
+relation $\Delta P \propto Q^2$ du Venturi n'est pas linéaire. Elle
+exige donc un étalonnage plus soigné aux faibles débits qu'un
+pneumotachographe linéaire, et le coefficient de décharge réel —
+propre à l'impression PLA — devra être déterminé expérimentalement
+plutôt que supposé égal à sa valeur théorique.
+
+\subsection{Microcontrôleur : ESP32-C3}
+Le choix s'est porté sur l'ESP32-C3-MINI-1-N4 pour trois raisons
+principales. D'abord, son c\oe ur RISC-V 32 bits à \SI{160}{\mega\hertz}
+dispose d'une puissance de calcul suffisante pour traiter en temps réel
+les courbes de débit (intégration numérique, calcul FVC/FEV1). Ensuite,
+le WiFi 802.11b/g/n intégré élimine toute puce de communication externe.
+Enfin, son brochage compact (moins de 20 GPIO utiles) convient à une
+carte sur mesure.
+
+\subsection{Capteur de pression : MPXV7002DP}
+Ce capteur différentiel Freescale (NXP) couvre une plage de
+$\pm\SI{2}{\kilo\pascal}$, ce qui correspond exactement au domaine de
+pression différentielle rencontré en spirométrie à débit forcé. Sa
+sortie ratiométrique (0,5 à \SI{4,5}{\volt}) simplifie le
+conditionnement.
+
+\subsection{ADC externe : ADS1115}
+L'ADC interne de l'ESP32 (12 bits, non linéaire) n'est pas adapté à
+une mesure précise de pression. L'ADS1115 Texas Instruments offre
+16 bits de résolution en \IIC, avec un amplificateur de gain
+programmable (PGA) — un choix standard pour les applications de mesure
+à faible vitesse (\SI{860}{\sample\per\second} maximum).
+
+\subsection{Backend : FastAPI (Python)}
+FastAPI a été retenu pour sa gestion native des types Python (Pydantic),
+sa génération automatique de documentation Swagger et ses performances
+asynchrones. SQLAlchemy assure la couche ORM sur SQLite, suffisant pour
+un déploiement académique.

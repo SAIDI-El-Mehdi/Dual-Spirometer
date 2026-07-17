@@ -1,0 +1,82 @@
+%% ================================================================
+%%  Chapitre 1 — Introduction et Contexte du Projet
+%% ================================================================
+\chapter{Introduction et contexte\\ du projet :}
+\label{chap:intro}
+
+\section{La spirométrie : outil clinique et sportif :}
+\label{sec:spirometrie_contexte}
+
+La spirométrie est l'examen de référence pour évaluer la fonction
+respiratoire. En mesurant les volumes et débits d'air lors d'une
+expiration forcée, elle permet de diagnostiquer des pathologies telles
+que l'asthme, la BPCO (Broncho-Pneumopathie Chronique Obstructive) ou
+les fibroses pulmonaires. Trois paramètres sont au c\oe ur de tout
+bilan spirométrique :
+
+\begin{itemize}
+  \item \textbf{FVC} (Forced Vital Capacity) : volume total expiré de
+        façon forcée après une inspiration maximale, exprimé en litres.
+  \item \textbf{FEV1} (Forced Expiratory Volume in 1 second) : volume
+        expiré pendant la première seconde de l'effort.
+  \item \textbf{PEF} (Peak Expiratory Flow) : débit de pointe expiratoire,
+        en \si{\liter\per\second}.
+\end{itemize}
+
+Le rapport $\text{FEV1}/\text{FVC}$, ou indice de Tiffeneau, constitue
+l'indicateur diagnostique principal : une valeur inférieure à $70\,\%$
+oriente vers un syndrome obstructif.
+
+Au-delà du cadre clinique, la spirométrie intéresse également le suivi
+de la performance sportive. Un athlète de haut niveau surveille sa
+capacité vitale pour détecter une fatigue accumulée ou une surcharge
+d'entraînement. Or les spiromètres hospitaliers (Jaeger, Vitalograph,
+MIR) coûtent cher, ce qui les rend inaccessibles à la pratique régulière
+ou au suivi ambulatoire.
+
+\section{Problématique et motivation :}
+\label{sec:problematique}
+
+L'accès à la spirométrie repose aujourd'hui sur deux pôles
+difficilement conciliables : soit un équipement médical onéreux,
+lourd, et opéré par du personnel qualifié, soit des appareils grand
+public peu précis, sans traçabilité numérique. Entre les deux, rien.
+
+\pagebreak
+Trois constats motivent ce projet :
+\begin{enumerate}
+  \item Un médecin qui suit un patient asthmatique ne peut pas
+        accéder à l'historique spirométrique entre deux consultations
+        hospitalières.
+  \item Un coach sportif qui suit dix athlètes n'a aucun moyen
+        d'agréger leurs données pulmonaires dans un tableau de bord
+        centralisé.
+  \item Les modules ESP32 actuels offrent une puissance de calcul et
+        une connectivité WiFi suffisantes pour réaliser, à partir d'autres
+         composants, une chaîne\\ d'acquisition
+        spirométrique complète.
+\end{enumerate}
+
+\section{Objectifs du projet SpiroSync :}
+\label{sec:objectifs}
+
+\textbf{SpiroSync} vise à construire un écosystème spirométrique
+connecté, de bout en bout, en partant du capteur physique jusqu'à
+l'interface de visualisation. Plus précisément, les objectifs sont :
+
+\begin{enumerate}
+  \item Concevoir un tube de Venturi  ($D_1 = \SI{25}{\milli\meter}$,
+        $D_2 = \SI{13}{\milli\meter}$) assurant une mesure différentielle
+        de pression proportionnelle au débit.
+  \item Réaliser la chaîne d'acquisition analogique (capteur
+        MPXV7002DP, conditionnement, filtre anti-repliement) et
+        numérique (ADS1115 16 bits, ESP32-C3).
+  \item Développer un firmware ESP32 calculant les débits pulmonaires ainsi que les paramètres FVC, FEV1 et PEF et transmettant ces données par WiFi.
+  \item Déployer un serveur FastAPI gérant les comptes utilisateurs
+        selon quatre rôles métier : médecin, coach, patient, athlète.
+  \item Proposer une interface web adaptée à chaque rôle, avec
+        visualisation des courbes débit-volume.
+  \item Valider la chaîne de traitement par simulation MATLAB/Simulink
+        avant toute intégration matérielle.
+\end{enumerate}
+

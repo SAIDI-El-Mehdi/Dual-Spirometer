@@ -1,0 +1,102 @@
+%% ================================================================
+%%  Chapitre 8 — Conclusion et Perspectives
+%% ================================================================
+\chapter{Conclusion et perspectives :}
+\label{chap:conclusion}
+
+\section{Bilan du travail réalisé :}
+\label{sec:bilan}
+Le projet SpiroSync a permis de concevoir, développer et valider par
+simulation un spiromètre connecté complet, de la couche physique jusqu'à
+l'interface utilisateur.
+
+Sur le plan \textbf{matériel}, la chaîne d'acquisition est entièrement
+dimensionnée : tube de Venturi ($D_1/D_2 = 25/13\,\text{mm}$, $\beta =
+0{,}52$), capteur MPXV7002DP alimenté en \SI{5,1}{\volt} par le boost
+MT3608, conditionnement à pont diviseur ($A_v = 0{,}641$) et filtre
+anti-repliement (\SI{9,44}{\hertz}), convertisseur ADS1115 16 bits en
+\IIC. L'ESP32-C3 a été choisi pour sa connectivité WiFi intégrée et sa
+puissance de calcul RISC-V, suffisante pour l'inversion de Bernoulli en
+temps réel.
+
+La conception mécanique des différents composants du spiromètre a été
+réalisée sous CATIA, notamment le tube de Venturi, le boîtier et les
+éléments d'intégration du système. Ces modèles ont ensuite été soumis à
+des simulations CFD sous ANSYS Fluent afin de valider le comportement de
+l'écoulement de l'air à travers le Venturi, d'analyser les distributions
+de pression et de vitesse et de vérifier la pertinence des dimensions
+retenues avant une éventuelle fabrication physique.
+
+Par ailleurs, l'architecture électronique a été concrétisée par la
+conception de deux circuits imprimés distincts : une carte logique
+intégrant l'ESP32-C3, l'ADS1115 et les interfaces de communication, ainsi
+qu'une carte d'alimentation dédiée à la gestion énergétique du système,
+incluant la recharge de la batterie et la génération des tensions
+nécessaires aux différents modules électroniques.
+
+Sur le plan \textbf{logiciel}, le serveur FastAPI implémente une gestion
+multi-rôles (médecin, coach, patient, athlète) avec authentification JWT
+et hachage bcrypt. L'interface web (v5) adapte dynamiquement son tableau
+de bord selon le rôle connecté. Vingt dispositifs sont pré-provisionnés
+dans la base de données.
+
+La \textbf{simulation MATLAB/Simulink} valide l'ensemble de la chaîne avec
+le calcul du débit, tandis que les simulations CFD réalisées sous ANSYS
+confirment la cohérence du comportement aérodynamique du Venturi. Ces
+résultats constituent une validation préliminaire solide de l'architecture
+proposée et donnent confiance dans l'implémentation matérielle complète du
+système.
+
+\section{Ce qui reste à réaliser :}
+\label{sec:reste}
+
+Trois axes de travail sont encore ouverts :
+
+\begin{enumerate}
+  \item \textbf{Fabrication du tube de Venturi} : impression 3D PLA,
+        taraudage des prises de pression, validation étanchéité.
+        Plans de définition à finaliser.
+  \item \textbf{Firmware ESP32} : développement de la logique
+        d'acquisition, calcul FVC/FEV1/PEF embarqué, connexion WiFi
+        et envoi du fichier CSV au serveur.
+\end{enumerate}
+
+\section{Perspectives d'amélioration :}
+\label{sec:perspectives}
+
+Plusieurs améliorations sont envisagées pour les versions futures :
+
+\begin{itemize}
+  \item \textbf{Valeurs de référence prédictives} : intégrer les équations
+        de l'ATS/ERS (âge, taille, sexe, ethnie) pour afficher
+        automatiquement les pourcentages par rapport aux normes prédites.
+  \item \textbf{Profils patient enrichis} : ajouter les champs âge, taille,
+        poids, genre dans la base de données.
+  \item \textbf{Changement de mot de passe} : proposer un workflow de
+        réinitialisation du mot de passe provisoire à la première connexion.
+  \item \textbf{Application mobile} : développer une app React Native pour
+        consulter les tests depuis un smartphone.
+  \item \textbf{Télémédecine} : permettre au médecin d'annoter un test
+        et d'envoyer un commentaire au patient directement depuis la
+        plateforme.
+  \item \textbf{Calibration en ligne} : ajouter une procédure de
+        calibration automatique du zéro (capteur sans débit) à chaque
+        mise sous tension.
+\end{itemize}
+
+\section{Conclusion générale :}
+\label{sec:conclusion_gen}
+
+SpiroSync démontre qu'un spiromètre connecté, précis et multi-utilisateurs
+peut être construit pour moins de \SI{35}{\EUR} en composants, sur la base
+de technologies open source matures (FastAPI, ESP32, SQLite). Le projet
+illustre l'apport du Génie Mécatronique dans le domaine de la santé
+numérique : l'approche pluridisciplinaire — physique des fluides,
+électronique analogique, traitement du signal, développement logiciel —
+a été indispensable pour mener le projet de la théorie jusqu'à la
+démonstration simulée.
+
+Les fondations posées (architecture matérielle validée, serveur opérationnel,
+interface web déployée) constituent une base solide pour l'intégration
+complète du système et sa validation expérimentale lors d'une prochaine
+phase du projet.

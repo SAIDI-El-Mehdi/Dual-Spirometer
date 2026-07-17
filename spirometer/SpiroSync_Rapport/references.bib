@@ -1,0 +1,214 @@
+%% ================================================================
+%%  Références bibliographiques — SpiroSync
+%%  Format BibLaTeX (backend biber)
+%% ================================================================
+
+%% ── NORMES ET STANDARDS ──────────────────────────────────────────
+@techreport{iso5167_4,
+  title        = {{ISO 5167-4} : Mesure de débit de fluides au moyen
+                  d'appareils déprimogènes -- Partie 4 : Tubes de Venturi},
+  institution  = {Organisation Internationale de Normalisation},
+  year         = {2003},
+  number       = {5167-4},
+  type         = {Norme internationale}
+}
+
+@techreport{ats_spirometry,
+  author       = {{American Thoracic Society} and {European Respiratory Society}},
+  title        = {Standardisation of spirometry},
+  institution  = {American Thoracic Society},
+  journal      = {European Respiratory Journal},
+  year         = {2005},
+  volume       = {26},
+  pages        = {319--338},
+  doi          = {10.1183/09031936.05.00034805}
+}
+
+%% ── SPIROMÉTRIE ET MÉDECINE ──────────────────────────────────────
+@article{miller2005,
+  author  = {Miller, Martin R. and Hankinson, John and Brusasco, Vito
+             and Burgos, Felip and Casaburi, Richard and Coates, Allan
+             and others},
+  title   = {Standardisation of spirometry},
+  journal = {European Respiratory Journal},
+  year    = {2005},
+  volume  = {26},
+  number  = {2},
+  pages   = {319--338},
+  doi     = {10.1183/09031936.05.00034805}
+}
+
+@article{quanjer2012,
+  author  = {Quanjer, Philip H. and Stanojevic, Sanja and Cole, Tim J.
+             and Baur, Xavier and Hall, Graham L. and Culver, Bruce H.
+             and others},
+  title   = {Multi-ethnic reference values for spirometry for the
+             3--95-yr age range: the global lung function 2012 equations},
+  journal = {European Respiratory Journal},
+  year    = {2012},
+  volume  = {40},
+  pages   = {1324--1343},
+  doi     = {10.1183/09031936.00080312}
+}
+
+%% ── VENTURI ET MESURE DE DÉBIT ────────────────────────────────────
+@book{white2016,
+  author    = {White, Frank M.},
+  title     = {Fluid Mechanics},
+  edition   = {8th},
+  publisher = {McGraw-Hill},
+  year      = {2016},
+  isbn      = {978-0-07-339820-4}
+}
+
+@article{meng2020,
+  author  = {Meng, Fanbo and Doyle, Francis J.},
+  title   = {Low-cost Venturi-based flow sensor for portable spirometry},
+  journal = {IEEE Sensors Journal},
+  year    = {2020},
+  volume  = {20},
+  number  = {8},
+  pages   = {4320--4328},
+  doi     = {10.1109/JSEN.2020.2965452}
+}
+
+%% ── MICROCONTRÔLEURS ET SYSTÈMES EMBARQUÉS ──────────────────────
+@manual{esp32c3_datasheet,
+  author  = {{Espressif Systems}},
+  title   = {{ESP32-C3} Series Datasheet},
+  year    = {2022},
+  url     = {https://www.espressif.com/sites/default/files/documentation/esp32-c3_datasheet_en.pdf},
+  note    = {Version 1.8}
+}
+
+@manual{ads1115_datasheet,
+  author  = {{Texas Instruments}},
+  title   = {{ADS1113/4/5} Ultra-Small, Low-Power, {I2C}-Compatible,
+             860-SPS, 16-Bit ADCs},
+  year    = {2018},
+  url     = {https://www.ti.com/lit/ds/symlink/ads1115.pdf},
+  note    = {SBAS444D}
+}
+
+@manual{mpxv7002_datasheet,
+  author  = {{NXP Semiconductors}},
+  title   = {{MPXV7002} Integrated Silicon Pressure Sensor On-Chip Signal
+             Conditioned, Temperature Compensated and Calibrated},
+  year    = {2017},
+  url     = {https://www.nxp.com/docs/en/data-sheet/MPXV7002.pdf}
+}
+
+%% ── GESTION DE PUISSANCE ─────────────────────────────────────────
+@manual{tp4056_datasheet,
+  author  = {{TPTEK}},
+  title   = {{TP4056} 1A Standalone Linear Li-lon Battery Charger
+             with Thermal Regulation},
+  year    = {2012},
+  url     = {https://cdn-reichelt.de/documents/datenblatt/A300/TP4056-EN.pdf}
+}
+
+@manual{mt3608_datasheet,
+  author  = {{Xi'an Aerosemi Technology}},
+  title   = {{MT3608} 2A, 1.2 MHz Ultra-Low Quiescent Current Synchronous
+             Step-Up Converter},
+  year    = {2011},
+  url     = {https://www.aerosemi.com/product/dc-dc-converter/boost/mt3608}
+}
+
+%% ── LOGICIEL ET DÉVELOPPEMENT ────────────────────────────────────
+@manual{fastapi_docs,
+  author  = {{Sebastián Ramírez (tiangolo)}},
+  title   = {{FastAPI} Documentation},
+  year    = {2024},
+  url     = {https://fastapi.tiangolo.com}
+}
+
+@manual{sqlalchemy_docs,
+  author  = {{SQLAlchemy Contributors}},
+  title   = {{SQLAlchemy} 1.4 Documentation},
+  year    = {2023},
+  url     = {https://docs.sqlalchemy.org/en/14}
+}
+
+@manual{pydantic_v1,
+  author  = {{Pydantic Contributors}},
+  title   = {{Pydantic} v1 Documentation},
+  year    = {2023},
+  url     = {https://docs.pydantic.dev/1.10}
+}
+
+@manual{jwt_rfc7519,
+  author  = {Jones, Michael and Bradley, John and Sakimura, Nat},
+  title   = {{JSON Web Token (JWT)}},
+  series  = {RFC},
+  number  = {7519},
+  year    = {2015},
+  publisher = {Internet Engineering Task Force},
+  url     = {https://datatracker.ietf.org/doc/html/rfc7519}
+}
+
+@inproceedings{provos1999,
+  author    = {Provos, Niels and Mazières, David},
+  title     = {A Future-Adaptable Password Scheme},
+  booktitle = {Proceedings of the USENIX Annual Technical Conference},
+  year      = {1999},
+  pages     = {81--91}
+}
+
+%% ── MATLAB / SIMULINK ────────────────────────────────────────────
+@manual{matlab_r2024,
+  author  = {{MathWorks}},
+  title   = {{MATLAB} R2024a Documentation},
+  year    = {2024},
+  url     = {https://www.mathworks.com/help/matlab}
+}
+
+@manual{simulink_r2024,
+  author  = {{MathWorks}},
+  title   = {{Simulink} R2024a Documentation},
+  year    = {2024},
+  url     = {https://www.mathworks.com/help/simulink}
+}
+
+%% ── IOT MÉDICAL ──────────────────────────────────────────────────
+@article{ahmed2021,
+  author  = {Ahmed, Imtiaz and Ahmad, Muhammad and Rodrigues, Joel and Jeon, Gwanggil},
+  title   = {{IoT}-based medical device monitoring using machine learning:
+             a review},
+  journal = {Future Generation Computer Systems},
+  year    = {2021},
+  volume  = {116},
+  pages   = {602--611},
+  doi     = {10.1016/j.future.2020.11.001}
+}
+
+@article{chan2017,
+  author  = {Chan, Victor and Ray, Hani and Parsa, Nima},
+  title   = {Mobile Internet of Things: when cell phones become {IoT}
+             terminals},
+  journal = {IEEE Internet of Things Journal},
+  year    = {2017},
+  volume  = {4},
+  number  = {5},
+  pages   = {1451--1458}
+}
+
+%% ── TRAITEMENT DU SIGNAL ─────────────────────────────────────────
+@book{oppenheim2010,
+  author    = {Oppenheim, Alan V. and Schafer, Ronald W.},
+  title     = {Discrete-Time Signal Processing},
+  edition   = {3rd},
+  publisher = {Pearson},
+  year      = {2010},
+  isbn      = {978-0-13-198842-2}
+}
+
+@book{proakis2007,
+  author    = {Proakis, John G. and Manolakis, Dimitris G.},
+  title     = {Digital Signal Processing: Principles, Algorithms, and
+               Applications},
+  edition   = {4th},
+  publisher = {Prentice Hall},
+  year      = {2007},
+  isbn      = {978-0-13-187374-2}
+}

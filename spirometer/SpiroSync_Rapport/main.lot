@@ -1,0 +1,34 @@
+\babel@toc {french}{}\relax 
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {2.1}{\ignorespaces Exigence globale du système SpiroSync}}{14}{table.2.1}%
+\contentsline {table}{\numberline {2.2}{\ignorespaces Exigences fonctionnelles — exigences parentes par domaine}}{15}{table.2.2}%
+\contentsline {table}{\numberline {2.3}{\ignorespaces Exigences fonctionnelles — exigences enfants}}{15}{table.2.3}%
+\contentsline {table}{\numberline {2.4}{\ignorespaces Exigences non fonctionnelles — exigences parentes par domaine}}{16}{table.2.4}%
+\contentsline {table}{\numberline {2.5}{\ignorespaces Exigences non fonctionnelles — exigences enfants}}{17}{table.2.5}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {3.1}{\ignorespaces Paramètres géométriques du tube de Venturi SpiroSync}}{25}{table.caption.12}%
+\contentsline {table}{\numberline {3.2}{\ignorespaces Caractéristiques du MPXV7002DP}}{31}{table.caption.18}%
+\contentsline {table}{\numberline {3.3}{\ignorespaces Composants de l'étage de conditionnement}}{32}{table.caption.19}%
+\contentsline {table}{\numberline {3.4}{\ignorespaces Connexion ADS1115 — ESP32-C3}}{33}{table.caption.20}%
+\contentsline {table}{\numberline {3.5}{\ignorespaces Attribution des GPIO de l'ESP32-C3}}{34}{table.caption.21}%
+\contentsline {table}{\numberline {3.6}{\ignorespaces Bilan de consommation estimée}}{36}{table.caption.23}%
+\contentsline {table}{\numberline {3.7}{\ignorespaces Liste partielle des composants (BOM)}}{37}{table.caption.24}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {4.1}{\ignorespaces Stack technique du serveur}}{38}{table.caption.25}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces Endpoints du routeur \texttt {\small auth\_router}}}{42}{table.caption.29}%
+\contentsline {table}{\numberline {4.3}{\ignorespaces Endpoints du routeur \texttt {\small users\_router}}}{43}{table.caption.30}%
+\contentsline {table}{\numberline {4.4}{\ignorespaces Endpoints du routeur \texttt {\small tests\_router}}}{43}{table.caption.31}%
+\contentsline {table}{\numberline {4.5}{\ignorespaces Exemples de comptes de démonstration}}{45}{table.caption.32}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {5.1}{\ignorespaces Rôle des technologies frontend}}{47}{table.caption.34}%
+\contentsline {table}{\numberline {5.2}{\ignorespaces Historique des versions de l'interface web}}{47}{table.caption.35}%
+\contentsline {table}{\numberline {5.3}{\ignorespaces Fonctionnalités visibles selon le rôle}}{49}{table.caption.36}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {7.1}{\ignorespaces Cas de test — Authentification}}{56}{table.caption.38}%
+\contentsline {table}{\numberline {7.2}{\ignorespaces Cas de test — Contraintes de rôle}}{57}{table.caption.39}%
+\contentsline {table}{\numberline {7.3}{\ignorespaces Cas de test — Normalisation device ID (frontend)}}{57}{table.caption.40}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }

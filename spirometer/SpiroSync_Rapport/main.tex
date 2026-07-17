@@ -1,0 +1,356 @@
+%% ============================================================
+%%  SpiroSync — Rapport de Projet de Fin d'Études
+%%  ENSA Agadir — Génie Mécatronique et Technologies Automobiles
+%%  Filière S4 — 2024-2025
+%% ============================================================
+
+\documentclass[12pt,a4paper,oneside]{report}
+
+%% -------- PACKAGES DE BASE --------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+
+%% -------- MISE EN PAGE --------
+\usepackage[top=2.5cm, bottom=2.5cm, left=3cm, right=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{parskip}
+\setlength{\parindent}{0pt}
+
+%% -------- MATHS ET PHYSIQUE --------
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{mathtools}
+\usepackage{siunitx}
+\sisetup{locale=FR, inter-unit-product=\cdot, separate-uncertainty=true}
+
+%% -------- FIGURES ET TABLEAUX --------
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\captionsetup{labelfont=bf, font=small, justification=centering}
+
+%% -------- CIRCUITS ET SCHÉMAS --------
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc, patterns}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{circuitikz}
+
+%% -------- CODE SOURCE --------
+\usepackage{listings}
+\usepackage{minted}      % nécessite -shell-escape ; fallback listings sinon
+
+\definecolor{codebg}{HTML}{F8F9FA}
+\definecolor{codeframe}{HTML}{E9ECEF}
+\definecolor{codecomment}{HTML}{6C757D}
+\definecolor{codestring}{HTML}{198754}
+\definecolor{codekeyword}{HTML}{0D6EFD}
+
+\lstdefinestyle{python}{
+  language=Python,
+  backgroundcolor=\color{codebg},
+  frame=single, framerule=0.5pt, rulecolor=\color{codeframe},
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{codekeyword}\bfseries,
+  commentstyle=\color{codecomment}\itshape,
+  stringstyle=\color{codestring},
+  showstringspaces=false,
+  numbers=left, numberstyle=\tiny\color{gray}, numbersep=6pt,
+  breaklines=true, breakatwhitespace=true,
+  tabsize=4, captionpos=b
+}
+\lstdefinestyle{matlab}{
+  language=Matlab,
+  backgroundcolor=\color{codebg},
+  frame=single, framerule=0.5pt, rulecolor=\color{codeframe},
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{codekeyword}\bfseries,
+  commentstyle=\color{codecomment}\itshape,
+  stringstyle=\color{codestring},
+  showstringspaces=false,
+  numbers=left, numberstyle=\tiny\color{gray}, numbersep=6pt,
+  breaklines=true, tabsize=2, captionpos=b
+}
+\lstdefinestyle{json}{
+  backgroundcolor=\color{codebg},
+  frame=single, framerule=0.5pt, rulecolor=\color{codeframe},
+  basicstyle=\ttfamily\footnotesize,
+  stringstyle=\color{codestring},
+  showstringspaces=false,
+  breaklines=true, captionpos=b
+}
+
+%% -------- LIENS ET NAVIGATION --------
+\usepackage[hidelinks, pdftitle={SpiroSync - Rapport PFE},
+            pdfauthor={Bouricha Younes, Chikchik Oussama, Saidi El Mehdi},
+            pdfsubject={Spiromètre connecté intelligent}]{hyperref}
+\usepackage{bookmark}
+
+%% -------- EN-TÊTES ET PIEDS DE PAGE --------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\nouppercase{\leftmark}}
+\fancyhead[R]{\textit{SpiroSync — ENSA Agadir}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+%% -------- CHAPITRES ET SECTIONS --------
+\usepackage{titlesec}
+\definecolor{ensa_blue}{HTML}{1A56DB}
+\definecolor{ensa_teal}{HTML}{0D9E6E}
+
+\titleformat{\chapter}[block]
+  {\normalfont\huge\bfseries\color{ensa_blue}}
+  {\thechapter.}{12pt}{}
+\titlespacing*{\chapter}{0pt}{-10pt}{20pt}
+
+\titleformat{\section}{\normalfont\large\bfseries\color{ensa_blue}}
+  {\thesection}{8pt}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries\color{ensa_teal}}
+  {\thesubsection}{6pt}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries}
+  {\thesubsubsection}{6pt}{}
+
+%% -------- LISTES --------
+\usepackage{enumitem}
+\setlist[itemize]{noitemsep, topsep=4pt}
+\setlist[enumerate]{noitemsep, topsep=4pt}
+
+%% -------- BOÎTES ET ENCADRÉS --------
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, breakable, listings}
+
+\newtcolorbox{notebox}[1][]{
+  colback=blue!5, colframe=ensa_blue, fonttitle=\bfseries,
+  title=Remarque, #1
+}
+\newtcolorbox{warningbox}[1][]{
+  colback=orange!8, colframe=orange!80!black, fonttitle=\bfseries,
+  title=Attention, #1
+}
+\newtcolorbox{todobox}[1][]{
+  colback=gray!10, colframe=gray!60, fonttitle=\bfseries,
+  breakable, title={\faTools\; À compléter (partie mécanique)}, #1
+}
+
+%% -------- GLOSSAIRE / ABRÉVIATIONS --------
+\usepackage[acronym, toc, nogroupskip]{glossaries}
+\makeglossaries
+
+\newacronym{adc}{ADC}{Analog-to-Digital Converter}
+\newacronym{api}{API}{Application Programming Interface}
+\newacronym{ble}{BLE}{Bluetooth Low Energy}
+\newacronym{bms}{BMS}{Battery Management System}
+\newacronym{csv}{CSV}{Comma-Separated Values}
+\newacronym{fev}{FEV1}{Forced Expiratory Volume in 1 second}
+\newacronym{fvc}{FVC}{Forced Vital Capacity}
+\newacronym{gpio}{GPIO}{General Purpose Input/Output}
+\newacronym{http}{HTTP}{Hypertext Transfer Protocol}
+\newacronym{i2c}{I²C}{Inter-Integrated Circuit}
+\newacronym{iot}{IoT}{Internet of Things}
+\newacronym{json}{JSON}{JavaScript Object Notation}
+\newacronym{jwt}{JWT}{JSON Web Token}
+\newacronym{ldo}{LDO}{Low-Dropout Regulator}
+\newacronym{lpf}{LPF}{Low-Pass Filter}
+\newacronym{mcmc}{MCU}{Microcontroller Unit}
+\newacronym{orm}{ORM}{Object-Relational Mapping}
+\newacronym{pef}{PEF}{Peak Expiratory Flow}
+\newacronym{pfe}{PFE}{Projet de Fin d'Études}
+\newacronym{pwm}{PWM}{Pulse-Width Modulation}
+\newacronym{rest}{REST}{Representational State Transfer}
+\newacronym{riscv}{RISC-V}{Reduced Instruction Set Computer V}
+\newacronym{sd}{SD}{Secure Digital}
+\newacronym{spi}{SPI}{Serial Peripheral Interface}
+\newacronym{sql}{SQLite}{Structured Query Language (embedded)}
+\newacronym{url}{URL}{Uniform Resource Locator}
+\newacronym{wifi}{WiFi}{Wireless Fidelity (IEEE 802.11)}
+
+%% -------- BIBLIOGRAPHIE --------
+\usepackage[backend=biber, style=ieee, sorting=none]{biblatex}
+\addbibresource{references.bib}
+
+%% -------- UTILITAIRES --------
+\usepackage{todonotes}
+\usepackage{lipsum}
+\usepackage{pdflscape}
+\usepackage{afterpage}
+
+%% -------- COMMANDES PERSONNALISÉES --------
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\unit}[1]{\,\si{#1}}
+\newcommand{\vref}[1]{\textit{cf.} Section~\ref{#1}}
+
+%% ================================================================
+\begin{document}
+
+%% -------- PAGE DE GARDE --------
+\input{chapters/couverture}
+\cleardoublepage
+
+%% -------- REMERCIEMENTS --------
+\chapter*{Remerciements}
+\vspace{1cm}
+\addcontentsline{toc}{chapter}{Remerciements}
+\input{chapters/remerciements}
+\cleardoublepage
+
+%% -------- RÉSUMÉ --------
+\chapter*{Résumé}
+\vspace{1cm}
+\addcontentsline{toc}{chapter}{Résumé}
+\input{chapters/resume}
+\chapter*{Abstract}
+\vspace{1cm}
+\addcontentsline{toc}{chapter}{Abstract}
+\input{chapters/abstract}
+
+%% -------- TABLES --------
+\tableofcontents
+\cleardoublepage
+
+\listoffigures
+\addcontentsline{toc}{chapter}{Liste des figures}
+\cleardoublepage
+
+\listoftables
+\addcontentsline{toc}{chapter}{Liste des tableaux}
+\cleardoublepage
+
+\printglossary[type=\acronymtype, title=Liste des abréviations]
+\cleardoublepage
+
+%% -------- CHAPITRES --------
+\input{chapters/ch01_introduction}
+\input{chapters/ch02_analyse_besoin}
+\input{chapters/ch03_hardware}
+\input{chapters/ch04_backend}
+\input{chapters/ch05_frontend}
+\input{chapters/ch06_simulation}
+\input{chapters/ch07_tests_validation}
+\input{chapters/ch08_conclusion}
+
+\pagebreak
+\chapter*{Webographie}
+
+\begin{enumerate}
+
+	\item \textbf{NXP Semiconductors} --- \textit{MPXV7002: Integrated Silicon Pressure Sensor, On-Chip Signal Conditioned, Temperature Compensated and Calibrated} (fiche technique, Rev. 5, 2021).\\
+		\url{https://www.nxp.com/docs/en/data-sheet/MPXV7002.pdf} (consulté le 20/06/2026)
+
+	\item \textbf{Texas Instruments} --- \textit{ADS111x Ultra-Small, Low-Power, I2C-Compatible, 860-SPS, 16-Bit ADCs} (fiche technique SBAS444E, 2018).\\
+		\url{https://www.ti.com/lit/ds/symlink/ads1115.pdf} (consulté le 20/06/2026)
+
+	\item \textbf{Espressif Systems} --- \textit{ESP32-C3 Series Datasheet} (Version 2.4, 2023).\\
+		\url{https://www.espressif.com/sites/default/files/documentation/esp32-c3_datasheet_en.pdf} (consulté le 20/06/2026)
+
+	\item \textbf{Global Initiative for Chronic Obstructive Lung Disease (GOLD)} --- \textit{Global Strategy for the Diagnosis, Management, and Prevention of COPD} (2025 Report).\\
+		\url{https://goldcopd.org/2025-gold-report/} (consulté le 20/06/2026)
+
+	\item \textbf{Wallace J. et al.} --- \textit{A frugal arduino-based spirometer for low-resource settings: design, development and validation of a preliminary prototype}, Frontiers in Bioengineering and Biotechnology, 2026.\\
+		\url{https://pmc.ncbi.nlm.nih.gov/articles/PMC12816365/} (consulté le 20/06/2026)
+
+	\item \textbf{Caretto L.} --- \textit{Bernoulli Equation}, California State University, Northridge, 2008.\\
+		\url{https://www.csun.edu/~lcaretto/me390/03-Bernoulli.pdf} (consulté le 20/06/2026)
+
+	\item \textbf{FastAPI} --- Documentation officielle.\\
+		\url{https://fastapi.tiangolo.com/} (consulté le 20/06/2026)
+
+	\item \textbf{SQLAlchemy} --- Documentation officielle, version 2.0.\\
+		\url{https://docs.sqlalchemy.org/en/20/} (consulté le 20/06/2026)
+
+\end{enumerate}
+\appendix
+\chapter{Composants matériels du système SpiroSync}
+
+Cette annexe présente les principaux composants mécaniques et électroniques utilisés dans la réalisation du spiromètre connecté SpiroSync.
+
+\begin{figure}[H]
+	    \centering
+	        \includegraphics[width=0.8\textwidth]{images/tube de venturie.png}
+		    \caption{Tube de Venturi conçu sous CATIA.}
+\end{figure}
+
+\begin{figure}[H]
+	    \centering
+	        \includegraphics[width=0.45\textwidth]{images/capteur.png}
+		    \caption{Capteur différentiel de pression MPXV7002DP.}
+\end{figure}
+
+\begin{figure}[H]
+	    \centering
+	        \includegraphics[width=0.45\textwidth]{images/filtre.jpg}
+		    \caption{Filtre anti-repliement utilisé dans la chaîne d'acquisition.}
+\end{figure}
+
+\begin{figure}[H]
+	    \centering
+	        \includegraphics[width=0.45\textwidth]{images/batterie.png}
+		    \caption{Batterie rechargeable du système.}
+\end{figure}
+
+\begin{figure}[H]
+	    \centering
+	        \includegraphics[width=0.45\textwidth]{images/button.png}
+		    \caption{Bouton de commande utilisateur.}
+\end{figure}
+
+\begin{figure}[H]
+	    \centering
+	        \includegraphics[width=0.45\textwidth]{images/bouchon.png}
+		    \caption{Bouchon du dispositif.}
+\end{figure}
+
+\begin{figure}[H]
+	    \centering
+	        \includegraphics[width=0.8\textwidth]{images/cage_superieure.jpg}
+		    \caption{Cage supérieure du boîtier.}
+\end{figure}
+
+\begin{figure}[H]
+	    \centering
+	        \includegraphics[width=0.8\textwidth]{images/cage_inferieure.png}
+		    \caption{Cage inférieure du boîtier.}
+\end{figure}
+
+\begin{figure}[H]
+	    \centering
+	        \includegraphics[width=0.9\textwidth]{images/pcb_logique.png}
+		    \caption{PCB de la carte logique du spiromètre.}
+\end{figure}
+
+\begin{figure}[H]
+	    \centering
+	        \includegraphics[width=0.9\textwidth]{images/pcb_alimentation.png}
+		    \caption{PCB de la carte d'alimentation.}
+\end{figure}
+
+
+
+
+\chapter{Cahier des exigences SMART}
+
+Afin d'assurer la traçabilité des exigences du projet, un cahier des exigences a été élaboré selon l'approche SMART (Specific, Measurable, Achievable, Relevant, Time-bound).
+
+\begin{figure}[H]
+	    \centering
+	        \includegraphics[width=\textwidth]{images/requirements_smart.jpg}
+		    \caption{Extrait du cahier des exigences SMART du projet SpiroSync.}
+		        \label{fig:smart_requirements}
+\end{figure}
+%% -------- BIBLIOGRAPHIE --------
+\printbibliography[heading=bibintoc, title={Références bibliographiques}]
+\cleardoublepage
+
+\end{document}
